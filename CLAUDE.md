@@ -410,6 +410,8 @@ Company news shown to everyone.
 | `body` | text | required; max 2000 characters |
 | `status` | enum | optional; one of DRAFT, PUBLISHED, default DRAFT |
 | `publishAt` | datetime | optional; added later (see section 15) |
+| `expiresAt` | datetime | optional; must be after `publishAt` (or `createdAt` when `publishAt` is null) |
+| `pinned` | boolean | default false; only changed through the pin endpoint |
 
 **Endpoints**
 
@@ -419,6 +421,7 @@ Company news shown to everyone.
 | GET | `/api/announcements/:id` | Any user | One announcement |
 | POST | `/api/announcements` | Admin | Create |
 | PATCH | `/api/announcements/:id` | Admin | Change some fields |
+| PATCH | `/api/announcements/:id/pin` | Admin | Pin or unpin (`{ pinned: boolean }`) |
 | DELETE | `/api/announcements/:id` | Admin | Delete |
 
 **Rules**
@@ -427,11 +430,15 @@ Company news shown to everyone.
 - The list uses `paginate()` and `sendPage()`; `search` matches `title` (case-insensitive).
 - The list also filters by `status`.
 - Reads are open to every signed-in user.
+- Members never see expired announcements; admins still do. `getAnnouncement` hides an expired row from a non-admin.
+- The list orders pinned first, then `createdAt` desc; at most 3 announcements may be pinned (`MAX_PINNED_ANNOUNCEMENTS`).
+- Pinning a non-published announcement is a 400; exceeding the cap is a 409; the cap check and the write share one transaction.
 
 **Screen**
 
 - `AnnouncementsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and a filter and an empty state.
 - The form and the Delete button show only for admins.
+- Admins also get a Pin/Unpin button; pinned rows show a **Pinned** mark and admins see an **Expired** mark on expired rows.
 - Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
 
 ### 12.9 Faqs
@@ -1166,6 +1173,7 @@ Every row is one folder in `server/prisma/migrations/`. Never edit an old one; a
 | `20261017095800_add_status_to_expenses` | Add status to expenses |
 | `20261019093000_add_decided_on_to_decisions` | Add decidedOn to decisions |
 | `20261021093700_add_released_on_to_releases` | Add releasedOn to releases |
+| `20261023093000_add_pinned_and_expires_at_to_announcements` | Add pinned and expiresAt to announcements |
 
 ## 16. Environment variables
 

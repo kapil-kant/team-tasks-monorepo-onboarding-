@@ -255,6 +255,8 @@ model Announcement {
   body String
   status AnnouncementStatus @default(DRAFT)
   publishAt DateTime?
+  expiresAt DateTime?
+  pinned Boolean @default(false)
   createdAt DateTime @default(now())
 }
 

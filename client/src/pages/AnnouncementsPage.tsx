@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createAnnouncement, deleteAnnouncement, fetchAnnouncements } from '../api/announcements';
+import { createAnnouncement, deleteAnnouncement, fetchAnnouncements, setAnnouncementPinned } from '../api/announcements';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { PageHeader } from '../components/common/PageHeader';
@@ -15,6 +15,7 @@ const FIELDS: FieldDef[] = [
   { name: 'body', label: 'Body', kind: 'textarea', required: true, max: 2000 },
   { name: 'status', label: 'Status', kind: 'select', options: ['DRAFT', 'PUBLISHED'] },
   { name: 'publishAt', label: 'Publish at', kind: 'datetime' },
+  { name: 'expiresAt', label: 'Expires at', kind: 'datetime' },
 ];
 
 const FILTER_OPTIONS = ['DRAFT', 'PUBLISHED'];
@@ -62,6 +63,16 @@ export function AnnouncementsPage() {
     }
   }
 
+  async function handleTogglePin(id: string, pinned: boolean) {
+    try {
+      await setAnnouncementPinned(id, pinned);
+      setError(null);
+      setReloadKey((current) => current + 1);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
   return (
     <div>
       <PageHeader title="Announcements" />
@@ -89,6 +100,13 @@ export function AnnouncementsPage() {
         {items.map((item) => (
           <li key={item.id}>
             <strong>{item.title}</strong> {describeItem(FIELDS, item as unknown as Record<string, unknown>)}{' '}
+            {item.pinned && <span>Pinned</span>}{' '}
+            {canWrite && item.expiresAt && new Date(item.expiresAt) < new Date() && <span>Expired</span>}{' '}
+            {canWrite && (
+              <button type="button" onClick={() => handleTogglePin(item.id, !item.pinned)}>
+                {item.pinned ? 'Unpin' : 'Pin'}
+              </button>
+            )}{' '}
             {canWrite && (
               <button type="button" onClick={() => handleDelete(item.id)}>
                 Delete
