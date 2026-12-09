@@ -1,4 +1,4 @@
-import { SprintStatus } from '@prisma/client';
+import { SprintStatus, TaskStatus } from '@prisma/client';
 import { z } from 'zod';
 import { paginationQuerySchema } from '../../common/pagination';
 
