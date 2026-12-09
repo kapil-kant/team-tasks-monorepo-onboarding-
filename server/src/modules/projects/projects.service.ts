@@ -1,10 +1,12 @@
-import { Project } from '@prisma/client';
+import { Prisma, Project } from '@prisma/client';
 import { AppError } from '../../common/errors/AppError';
+import { paginate, PaginatedResult } from '../../common/pagination';
 import { prisma } from '../../lib/prisma';
-import { CreateProjectInput } from './projects.schema';
+import { CreateProjectInput, ListProjectsQuery } from './projects.schema';
 
-export async function listProjects(): Promise<Project[]> {
-  return prisma.project.findMany({ orderBy: { createdAt: 'desc' } });
+export async function listProjects(query: ListProjectsQuery): Promise<PaginatedResult<Project>> {
+  const where: Prisma.ProjectWhereInput = query.search ? { name: { contains: query.search, mode: 'insensitive' } } : {};
+  return paginate<Project>(prisma.project, { where, orderBy: { createdAt: 'desc' } }, query.page, query.pageSize);
 }
 
 export async function getProject(id: string): Promise<Project> {

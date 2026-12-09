@@ -1,12 +1,26 @@
-import { Task } from '@prisma/client';
+import { Prisma, Task } from '@prisma/client';
 import { AppError } from '../../common/errors/AppError';
+import { paginate, PaginatedResult } from '../../common/pagination';
 import { prisma } from '../../lib/prisma';
 import { getProject } from '../projects/projects.service';
-import { CreateTaskInput, UpdateTaskStatusInput } from './tasks.schema';
+import { AssignTaskInput, CreateTaskInput, ListTasksQuery, UpdateTaskStatusInput } from './tasks.schema';
 
-export async function listTasks(projectId: string): Promise<Task[]> {
+export async function listTasks(projectId: string, query: ListTasksQuery): Promise<PaginatedResult<Task>> {
   await getProject(projectId);
-  return prisma.task.findMany({ where: { projectId }, orderBy: { createdAt: 'asc' } });
+  const where: Prisma.TaskWhereInput = {
+    projectId,
+    ...(query.status && { status: query.status }),
+    ...(query.assigneeId && { assigneeId: query.assigneeId }),
+  };
+  return paginate<Task>(prisma.task, { where, orderBy: { createdAt: 'asc' } }, query.page, query.pageSize);
+}
+
+export async function getTask(taskId: string): Promise<Task> {
+  const task = await prisma.task.findUnique({ where: { id: taskId } });
+  if (!task) {
+    throw AppError.notFound('Task');
+  }
+  return task;
 }
 
 export async function createTask(projectId: string, input: CreateTaskInput): Promise<Task> {
@@ -15,9 +29,17 @@ export async function createTask(projectId: string, input: CreateTaskInput): Pro
 }
 
 export async function updateTaskStatus(taskId: string, input: UpdateTaskStatusInput): Promise<Task> {
-  const task = await prisma.task.findUnique({ where: { id: taskId } });
-  if (!task) {
-    throw AppError.notFound('Task');
-  }
+  await getTask(taskId);
   return prisma.task.update({ where: { id: taskId }, data: { status: input.status } });
+}
+
+export async function assignTask(taskId: string, input: AssignTaskInput): Promise<Task> {
+  await getTask(taskId);
+  if (input.assigneeId) {
+    const assignee = await prisma.user.findUnique({ where: { id: input.assigneeId } });
+    if (!assignee) {
+      throw AppError.notFound('User');
+    }
+  }
+  return prisma.task.update({ where: { id: taskId }, data: { assigneeId: input.assigneeId } });
 }

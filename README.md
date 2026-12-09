@@ -1,6 +1,6 @@
 # Team Tasks
 
-Small app to track tasks per project.
+Small app to track tasks per project, with login, roles, assignees and comments.
 
 | Folder | What |
 |---|---|
@@ -13,3 +13,4 @@ Small app to track tasks per project.
 2. `cp .env.example server/.env`
 3. `npm run db:migrate`
 4. `npm run dev:server` and `npm run dev:client`
+5. Open the app and sign up. The first account is the admin.

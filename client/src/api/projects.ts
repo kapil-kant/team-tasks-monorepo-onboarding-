@@ -1,9 +1,9 @@
-import { ApiResponse, Project } from '../types';
+import { ApiResponse, PagedResponse, Project } from '../types';
 import { apiClient } from './client';
 
-export async function fetchProjects(): Promise<Project[]> {
-  const response = await apiClient.get<ApiResponse<Project[]>>('/projects');
-  return response.data.data;
+export async function fetchProjects(page: number, search?: string): Promise<PagedResponse<Project>> {
+  const response = await apiClient.get<PagedResponse<Project>>('/projects', { params: { page, search } });
+  return response.data;
 }
 
 export async function fetchProject(id: string): Promise<Project> {

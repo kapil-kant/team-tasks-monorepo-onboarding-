@@ -1,9 +1,15 @@
-import { ApiResponse, Task, TaskStatus } from '../types';
+import { ApiResponse, PagedResponse, Task, TaskStatus } from '../types';
 import { apiClient } from './client';
 
-export async function fetchTasks(projectId: string): Promise<Task[]> {
-  const response = await apiClient.get<ApiResponse<Task[]>>(`/projects/${projectId}/tasks`);
-  return response.data.data;
+export interface TaskFilters {
+  page: number;
+  status?: TaskStatus;
+  assigneeId?: string;
+}
+
+export async function fetchTasks(projectId: string, filters: TaskFilters): Promise<PagedResponse<Task>> {
+  const response = await apiClient.get<PagedResponse<Task>>(`/projects/${projectId}/tasks`, { params: filters });
+  return response.data;
 }
 
 export async function createTask(projectId: string, title: string, dueDate?: string): Promise<Task> {
@@ -13,5 +19,10 @@ export async function createTask(projectId: string, title: string, dueDate?: str
 
 export async function updateTaskStatus(taskId: string, status: TaskStatus): Promise<Task> {
   const response = await apiClient.patch<ApiResponse<Task>>(`/tasks/${taskId}/status`, { status });
+  return response.data.data;
+}
+
+export async function assignTask(taskId: string, assigneeId: string | null): Promise<Task> {
+  const response = await apiClient.patch<ApiResponse<Task>>(`/tasks/${taskId}/assignee`, { assigneeId });
   return response.data.data;
 }

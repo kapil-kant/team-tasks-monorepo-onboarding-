@@ -18,4 +18,12 @@ export class AppError extends Error {
   static conflict(message: string): AppError {
     return new AppError(409, 'CONFLICT', message);
   }
+
+  static unauthorized(message = 'Login required'): AppError {
+    return new AppError(401, 'UNAUTHORIZED', message);
+  }
+
+  static forbidden(message = 'You are not allowed to do this'): AppError {
+    return new AppError(403, 'FORBIDDEN', message);
+  }
 }

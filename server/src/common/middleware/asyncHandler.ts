@@ -1,7 +1,8 @@
-import { NextFunction, Request, RequestHandler, Response } from 'express';
+import { NextFunction, Response, RequestHandler } from 'express';
+import { AuthenticatedRequest } from '../types';
 
-export function asyncHandler(handler: (req: Request, res: Response) => Promise<void>): RequestHandler {
-  return (req: Request, res: Response, next: NextFunction) => {
-    handler(req, res).catch(next);
+export function asyncHandler(handler: (req: AuthenticatedRequest, res: Response) => Promise<void>): RequestHandler {
+  return (req, res: Response, next: NextFunction) => {
+    handler(req as AuthenticatedRequest, res).catch(next);
   };
 }

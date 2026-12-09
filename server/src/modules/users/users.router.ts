@@ -1,0 +1,10 @@
+import { Role } from '@prisma/client';
+import { Router } from 'express';
+import { authenticate, requireRole } from '../../common/middleware/auth';
+import { asyncHandler } from '../../common/middleware/asyncHandler';
+import * as usersController from './users.controller';
+
+export const usersRouter = Router();
+
+usersRouter.use(authenticate);
+usersRouter.get('/', requireRole(Role.ADMIN), asyncHandler(usersController.list));
