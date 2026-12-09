@@ -115,6 +115,9 @@ export async function completeSprint(id: string, actor: AuthUser, input: Complet
   }
   const targetId = input.moveToSprintId ?? null;
   if (targetId) {
+    if (targetId === id) {
+      throw AppError.badRequest('Unfinished tasks cannot move to the sprint being completed');
+    }
     const target = await getSprint(targetId);
     if (target.projectId !== sprint.projectId) {
       throw AppError.badRequest('Unfinished tasks can only move to a sprint of the same project');
