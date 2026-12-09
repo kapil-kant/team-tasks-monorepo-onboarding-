@@ -27,6 +27,14 @@ export interface Task {
   projectId: string;
   assigneeId: string | null;
   createdAt: string;
+  labels: Label[];
+}
+
+export interface Label {
+  id: string;
+  name: string;
+  colour: string;
+  createdAt: string;
 }
 
 export interface Comment {
