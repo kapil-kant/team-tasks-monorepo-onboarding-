@@ -55,7 +55,7 @@ export function TasksPage() {
     fetchTasks(projectId, {
       page,
       status: statusFilter || undefined,
-      sprintId: sprintFilter && sprintFilter !== 'backlog' ? sprintFilter : undefined,
+      sprintId: sprintFilter && sprintFilter !== 'backlog' ? sprintFilter : undefined,,
       backlog: sprintFilter === 'backlog' ? true : undefined,
     })
       .then((result) => {
