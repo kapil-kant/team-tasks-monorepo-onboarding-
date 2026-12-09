@@ -15,6 +15,8 @@ enum Role {
 enum NotificationType {
   TASK_ASSIGNED
   COMMENT_ADDED
+  EXPENSE_APPROVED
+  EXPENSE_REJECTED
 }
 
 enum TaskStatus {
@@ -48,6 +50,7 @@ model User {
   meetingsCreated Meeting[] @relation("MeetingCreatedBy")
   checklistItemsCreated ChecklistItem[] @relation("ChecklistItemCreatedBy")
   expensesCreated Expense[] @relation("ExpenseCreatedBy")
+  expenseDecisionsMade ExpenseDecision[] @relation("ExpenseDecisionMadeBy")
   decisionsCreated Decision[] @relation("DecisionCreatedBy")
   releasesCreated Release[] @relation("ReleaseCreatedBy")
 }
@@ -174,6 +177,11 @@ enum SprintStatus {
 
 enum ExpenseStatus {
   PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ExpenseDecisionOutcome {
   APPROVED
   REJECTED
 }
@@ -382,8 +390,22 @@ model Expense {
   createdById String
   createdBy User @relation("ExpenseCreatedBy", fields: [createdById], references: [id])
   createdAt DateTime @default(now())
+  decisions ExpenseDecision[]
 
   @@index([projectId])
+}
+
+model ExpenseDecision {
+  id String @id @default(uuid())
+  expenseId String
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  decidedById String
+  decidedBy User @relation("ExpenseDecisionMadeBy", fields: [decidedById], references: [id])
+  outcome ExpenseDecisionOutcome
+  reason String?
+  createdAt DateTime @default(now())
+
+  @@index([expenseId])
 }
 
 model Decision {
