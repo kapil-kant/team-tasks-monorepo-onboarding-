@@ -11,3 +11,4 @@ tasksRouter.get('/projects/:projectId/tasks', asyncHandler(tasksController.list)
 tasksRouter.post('/projects/:projectId/tasks', asyncHandler(tasksController.create));
 tasksRouter.patch('/tasks/:taskId/status', asyncHandler(tasksController.updateStatus));
 tasksRouter.patch('/tasks/:taskId/assignee', requireRole(Role.ADMIN), asyncHandler(tasksController.assign));
+tasksRouter.patch('/tasks/:taskId/sprint', asyncHandler(tasksController.moveToSprint));

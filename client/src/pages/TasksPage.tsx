@@ -1,14 +1,15 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchProject } from '../api/projects';
-import { assignTask, createTask, fetchTasks, updateTaskStatus } from '../api/tasks';
+import { fetchSprints } from '../api/sprints';
+import { assignTask, createTask, fetchTasks, moveTaskToSprint, updateTaskStatus } from '../api/tasks';
 import { fetchUsers } from '../api/users';
 import { CommentList } from '../components/CommentList';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { Pagination } from '../components/common/Pagination';
 import { TASK_STATUS_OPTIONS, TaskRow } from '../components/TaskRow';
 import { useAuth } from '../hooks/useAuth';
-import { Project, Task, TaskStatus, User } from '../types';
+import { Project, Sprint, Task, TaskStatus, User } from '../types';
 import { errorMessage } from '../utils/errors';
 
 export function TasksPage() {
@@ -22,6 +23,8 @@ export function TasksPage() {
   const [pageSize, setPageSize] = useState(20);
   const [total, setTotal] = useState(0);
   const [statusFilter, setStatusFilter] = useState<TaskStatus | ''>('');
+  const [sprintFilter, setSprintFilter] = useState<string>('');
+  const [sprints, setSprints] = useState<Sprint[]>([]);
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
@@ -43,14 +46,25 @@ export function TasksPage() {
   }, [isAdmin]);
 
   useEffect(() => {
-    fetchTasks(projectId, { page, status: statusFilter || undefined })
+    fetchSprints(projectId, 1)
+      .then((result) => setSprints(result.data))
+      .catch((err) => setError(errorMessage(err)));
+  }, [projectId]);
+
+  useEffect(() => {
+    fetchTasks(projectId, {
+      page,
+      status: statusFilter || undefined,
+      sprintId: sprintFilter && sprintFilter !== 'backlog' ? sprintFilter : undefined,
+      backlog: sprintFilter === 'backlog' ? true : undefined,
+    })
       .then((result) => {
         setTasks(result.data);
         setPageSize(result.pageSize);
         setTotal(result.total);
       })
       .catch((err) => setError(errorMessage(err)));
-  }, [projectId, page, statusFilter]);
+  }, [projectId, page, statusFilter, sprintFilter]);
 
   function replaceTask(updated: Task) {
     setTasks((current) => current.map((task) => (task.id === updated.id ? updated : task)));
@@ -86,6 +100,14 @@ export function TasksPage() {
     }
   }
 
+  async function handleSprintChange(taskId: string, sprintId: string | null) {
+    try {
+      replaceTask(await moveTaskToSprint(taskId, sprintId));
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
   return (
     <div>
       <h1>{project?.name ?? 'Project'}</h1>
@@ -111,6 +133,24 @@ export function TasksPage() {
           ))}
         </select>
       </label>
+      <label>
+        Sprint{' '}
+        <select
+          value={sprintFilter}
+          onChange={(event) => {
+            setSprintFilter(event.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All</option>
+          <option value="backlog">Backlog</option>
+          {sprints.map((sprint) => (
+            <option key={sprint.id} value={sprint.id}>
+              {sprint.name}
+            </option>
+          ))}
+        </select>
+      </label>
       <ErrorMessage message={error} />
       <ul>
         {tasks.map((task) => (
@@ -122,6 +162,8 @@ export function TasksPage() {
             onStatusChange={handleStatusChange}
             onAssign={handleAssign}
             onOpenComments={setOpenTaskId}
+            sprintOptions={sprints}
+            onSprintChange={handleSprintChange}
           />
         ))}
       </ul>

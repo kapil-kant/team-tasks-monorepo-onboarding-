@@ -11,3 +11,7 @@ sprintsRouter.post('/projects/:projectId/sprints', asyncHandler(sprintsControlle
 sprintsRouter.get('/sprints/:id', asyncHandler(sprintsController.getOne));
 sprintsRouter.patch('/sprints/:id', asyncHandler(sprintsController.update));
 sprintsRouter.delete('/sprints/:id', asyncHandler(sprintsController.remove));
+sprintsRouter.post('/sprints/:id/start', asyncHandler(sprintsController.start));
+sprintsRouter.post('/sprints/:id/complete', asyncHandler(sprintsController.complete));
+sprintsRouter.get('/sprints/:id/tasks', asyncHandler(sprintsController.listTasks));
+sprintsRouter.get('/sprints/:id/progress', asyncHandler(sprintsController.progress));

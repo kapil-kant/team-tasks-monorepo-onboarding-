@@ -1,7 +1,13 @@
 import { Response } from 'express';
 import { sendOk, sendPage } from '../../common/http/response';
 import { AuthenticatedRequest } from '../../common/types';
-import { createSprintSchema, listSprintsQuerySchema, updateSprintSchema } from './sprints.schema';
+import {
+  completeSprintSchema,
+  createSprintSchema,
+  listSprintsQuerySchema,
+  listSprintTasksQuerySchema,
+  updateSprintSchema,
+} from './sprints.schema';
 import * as sprintsService from './sprints.service';
 
 export async function list(req: AuthenticatedRequest, res: Response): Promise<void> {
@@ -25,4 +31,22 @@ export async function update(req: AuthenticatedRequest, res: Response): Promise<
 
 export async function remove(req: AuthenticatedRequest, res: Response): Promise<void> {
   sendOk(res, await sprintsService.deleteSprint(req.params.id, req.user!));
+}
+
+export async function start(req: AuthenticatedRequest, res: Response): Promise<void> {
+  sendOk(res, await sprintsService.startSprint(req.params.id, req.user!));
+}
+
+export async function complete(req: AuthenticatedRequest, res: Response): Promise<void> {
+  const input = completeSprintSchema.parse(req.body);
+  sendOk(res, await sprintsService.completeSprint(req.params.id, req.user!, input));
+}
+
+export async function listTasks(req: AuthenticatedRequest, res: Response): Promise<void> {
+  const query = listSprintTasksQuerySchema.parse(req.query);
+  sendPage(res, await sprintsService.listSprintTasks(req.params.id, query));
+}
+
+export async function progress(req: AuthenticatedRequest, res: Response): Promise<void> {
+  sendOk(res, await sprintsService.getSprintProgress(req.params.id));
 }
