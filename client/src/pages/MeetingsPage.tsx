@@ -128,6 +128,9 @@ export function MeetingsPage() {
         {items.map((item) => (
           <li key={item.id}>
             <strong>{item.title}</strong> {describeItem(FIELDS, item as unknown as Record<string, unknown>)}{' '}
+            <button type="button" onClick={() => handleSelect(item.id)}>
+              Details
+            </button>{' '}
             {user?.role === 'ADMIN' || item.createdById === user?.id && (
               <button type="button" onClick={() => handleDelete(item.id)}>
                 Delete
@@ -137,6 +140,75 @@ export function MeetingsPage() {
         ))}
       </ul>
       <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
+      {detail && (
+        <section>
+          <h2>{detail.title}</h2>
+          <p>
+            {new Date(detail.scheduledAt).toLocaleString()} for {detail.durationMinutes} minutes
+            {detail.place ? ` in ${detail.place}` : ''}
+          </p>
+          <p>
+            Yes: {detail.counts.yes} · No: {detail.counts.no} · Maybe: {detail.counts.maybe} · No answer:{' '}
+            {detail.counts.noAnswer}
+          </p>
+          <ul>
+            {detail.invitations.map((invitation) => (
+              <li key={invitation.id}>
+                {invitation.user.name} ({invitation.user.email}): {invitation.answer ?? 'no answer'}{' '}
+                {canModify && !hasStarted(detail) && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => runAttendeeAction(() => removeAttendee(detail.id, invitation.userId))}
+                  >
+                    Remove
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {canModify && !hasStarted(detail) && (
+            <div>
+              <select value={inviteeId} onChange={(event) => setInviteeId(event.target.value)}>
+                <option value="">Choose a user</option>
+                {directory
+                  .filter((candidate) => !detail.invitations.some((invitation) => invitation.userId === candidate.id))
+                  .map((candidate) => (
+                    <option key={candidate.id} value={candidate.id}>
+                      {candidate.name}
+                    </option>
+                  ))}
+              </select>{' '}
+              <button
+                type="button"
+                disabled={busy || inviteeId === ''}
+                onClick={() =>
+                  runAttendeeAction(async () => {
+                    await inviteAttendee(detail.id, inviteeId);
+                    setInviteeId('');
+                  })
+                }
+              >
+                Invite
+              </button>
+            </div>
+          )}
+          {myInvitation && !hasStarted(detail) && (
+            <div>
+              {ANSWERS.map((answer) => (
+                <button
+                  key={answer}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => runAttendeeAction(() => setRsvp(detail.id, answer))}
+                >
+                  {answer}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
