@@ -28,6 +28,7 @@ export function DashboardPage() {
         <li>Done: {summary.tasksByStatus.DONE}</li>
         <li>Overdue: {summary.overdueTasks}</li>
         <li>My open tasks: {summary.myOpenTasks}</li>
+        {summary.pendingExpenses !== undefined && <li>Waiting for approval: {summary.pendingExpenses}</li>}
       </ul>
     </div>
   );
