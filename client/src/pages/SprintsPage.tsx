@@ -164,14 +164,70 @@ export function SprintsPage() {
         {items.map((item) => (
           <li key={item.id}>
             <strong>{item.name}</strong> {describeItem(FIELDS, item as unknown as Record<string, unknown>)}{' '}
-            {user?.role === 'ADMIN' || item.createdById === user?.id && (
-              <button type="button" onClick={() => handleDelete(item.id)}>
-                Delete
-              </button>
+            <button type="button" onClick={() => setOpenSprintId(item.id === openSprintId ? null : item.id)}>
+              {item.id === openSprintId ? 'Hide tasks' : 'View tasks'}
+            </button>{' '}
+            {canModify(item) && (
+              <>
+                {item.status === 'PLANNED' && (
+                  <button type="button" disabled={busy} onClick={() => handleStart(item.id)}>
+                    Start
+                  </button>
+                )}
+                {item.status === 'ACTIVE' && (
+                  <button type="button" disabled={busy} onClick={() => handleComplete(item.id)}>
+                    Complete
+                  </button>
+                )}
+                <button type="button" onClick={() => handleDelete(item.id)}>
+                  Delete
+                </button>
+              </>
             )}
           </li>
         ))}
       </ul>
+      {openSprintId && (
+        <section>
+          <h2>
+            Progress{' '}
+            {progress ? `${progress.done} / ${progress.total}` : '…'}
+          </h2>
+          {progress && progress.total > 0 && (
+            <p>{Math.round((progress.done / progress.total) * 100)}% done</p>
+          )}
+          <label>
+            Unfinished tasks move to{' '}
+            <select value={moveTarget} onChange={(event) => setMoveTarget(event.target.value)}>
+              <option value="">Backlog</option>
+              {items
+                .filter((option) => option.id !== openSprintId && option.status === 'PLANNED')
+                .map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          {tasksByStatus &&
+            TASK_STATUS_OPTIONS.map(([status, label]) => (
+              <div key={status}>
+                <h3>
+                  {label} ({tasksByStatus[status].length})
+                </h3>
+                {tasksByStatus[status].length === 0 ? (
+                  <EmptyState message="No tasks in this status." />
+                ) : (
+                  <ul>
+                    {tasksByStatus[status].map((task) => (
+                      <li key={task.id}>{task.title}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+        </section>
+      )}
       <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
     </div>
   );
