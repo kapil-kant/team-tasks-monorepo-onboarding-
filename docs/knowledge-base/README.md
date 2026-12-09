@@ -27,7 +27,7 @@ User help articles, one per feature.
 | [documents.md](documents.md) | Links to project documents. |
 | [time-entries.md](time-entries.md) | Hours people spent on a project. |
 | [sprints.md](sprints.md) | Short work cycles. |
-| [meetings.md](meetings.md) | Project meetings and their notes. |
+| [meetings.md](meetings.md) | Project meetings, their duration, and who is coming. |
 | [checklist-items.md](checklist-items.md) | Small to-do lines that belong to a project. |
 | [expenses.md](expenses.md) | Money spent on a project. |
 | [decisions.md](decisions.md) | A record of what was decided and why. |
