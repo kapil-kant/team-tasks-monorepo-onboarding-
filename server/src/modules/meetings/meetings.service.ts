@@ -1,11 +1,21 @@
-import { Meeting, Prisma, Role } from '@prisma/client';
+import { Meeting, MeetingInvitation, NotificationType, Prisma, Role } from '@prisma/client';
 import { AppError } from '../../common/errors/AppError';
 import { paginate, PaginatedResult } from '../../common/pagination';
 import { AuthUser } from '../../common/types';
 import { prisma } from '../../lib/prisma';
+import { createNotification } from '../notifications/notifications.service';
 import { getProject } from '../projects/projects.service';
-import { MEETING_ENTITY } from './meetings.constants';
-import { CreateMeetingInput, ListMeetingsQuery, UpdateMeetingInput } from './meetings.schema';
+import { MEETING_ENTITY, MEETING_INVITATION_ENTITY, MEETING_MAX_INVITEES } from './meetings.constants';
+import {
+  CreateMeetingInput,
+  InviteAttendeeInput,
+  ListMeetingsQuery,
+  ListMyMeetingsQuery,
+  RsvpInput,
+  UpdateMeetingInput,
+} from './meetings.schema';
+
+const MS_PER_MINUTE = 60_000;
 
 export async function listMeetings(projectId: string, query: ListMeetingsQuery): Promise<PaginatedResult<Meeting>> {
   await getProject(projectId);
