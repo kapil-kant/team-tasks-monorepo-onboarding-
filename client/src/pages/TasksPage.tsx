@@ -113,6 +113,10 @@ export function TasksPage() {
     try {
       await deleteLabel(labelId);
       setLabels((current) => current.filter((label) => label.id !== labelId));
+      if (labelFilter === labelId) {
+        setLabelFilter('');
+        setPage(1);
+      }
       setTasks((current) =>
         current.map((task) => ({ ...task, labels: task.labels.filter((label) => label.id !== labelId) })),
       );
