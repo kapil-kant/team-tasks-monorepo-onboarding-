@@ -72,7 +72,7 @@ export interface Holiday {
   createdAt: string;
 }
 
-export type NotificationType = 'TASK_ASSIGNED' | 'COMMENT_ADDED';
+export type NotificationType = 'TASK_ASSIGNED' | 'COMMENT_ADDED' | 'EXPENSE_APPROVED' | 'EXPENSE_REJECTED';
 
 export interface Notification {
   id: string;
@@ -87,6 +87,7 @@ export interface DashboardSummary {
   overdueTasks: number;
   myOpenTasks: number;
   projects: number;
+  pendingExpenses?: number;
 }
 
 // ---- generated modules ----
@@ -251,6 +252,19 @@ export interface Expense {
   status: string;
   projectId: string;
   createdById: string;
+  createdAt: string;
+  project?: { id: string; name: string };
+}
+
+export type ExpenseDecisionOutcome = 'APPROVED' | 'REJECTED';
+
+export interface ExpenseDecision {
+  id: string;
+  expenseId: string;
+  outcome: ExpenseDecisionOutcome;
+  reason: string | null;
+  decidedById: string;
+  decidedBy: { id: string; name: string };
   createdAt: string;
 }
 

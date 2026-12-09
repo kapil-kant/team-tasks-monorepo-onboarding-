@@ -1,0 +1,3 @@
+-- AlterEnum
+ALTER TYPE "NotificationType" ADD VALUE 'EXPENSE_APPROVED';
+ALTER TYPE "NotificationType" ADD VALUE 'EXPENSE_REJECTED';

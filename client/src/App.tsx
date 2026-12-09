@@ -9,6 +9,7 @@ import { DesignationsPage } from './pages/DesignationsPage';
 import { HolidaysPage } from './pages/HolidaysPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { ApprovalsPage } from './pages/ApprovalsPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { TagsPage } from './pages/TagsPage';
 import { TeamsPage } from './pages/TeamsPage';
@@ -45,6 +46,7 @@ export function App() {
                 <Route path="/projects/:projectId" element={<TasksPage />} />
                 <Route path="/holidays" element={<HolidaysPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
+                <Route path="/approvals" element={<ApprovalsPage />} />
                 <Route path="/departments" element={<DepartmentsPage />} />
                 <Route path="/designations" element={<DesignationsPage />} />
                 <Route path="/categories" element={<CategoriesPage />} />
