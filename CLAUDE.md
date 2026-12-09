@@ -1072,9 +1072,13 @@ Versions shipped from a project.
 | DELETE | `/api/sprints/:id` | Creator or admin |
 | GET | `/api/projects/:projectId/meetings` | Any user |
 | POST | `/api/projects/:projectId/meetings` | Any user |
+| GET | `/api/meetings/mine` | Any user |
 | GET | `/api/meetings/:id` | Any user |
 | PATCH | `/api/meetings/:id` | Creator or admin |
 | DELETE | `/api/meetings/:id` | Creator or admin |
+| POST | `/api/meetings/:id/invitations` | Creator or admin |
+| DELETE | `/api/meetings/:id/invitations/:userId` | Creator or admin |
+| PUT | `/api/meetings/:id/rsvp` | Invited user |
 | GET | `/api/projects/:projectId/checklist-items` | Any user |
 | POST | `/api/projects/:projectId/checklist-items` | Any user |
 | GET | `/api/checklist-items/:id` | Any user |
@@ -1120,6 +1124,8 @@ Versions shipped from a project.
 | TimeEntries (per project) | Any user | Any user | Creator or admin | Creator or admin |
 | Sprints (per project) | Any user | Any user | Creator or admin | Creator or admin |
 | Meetings (per project) | Any user | Any user | Creator or admin | Creator or admin |
+| Meeting invitations (per meeting) | Any user | Creator or admin | Creator or admin | Creator or admin |
+| Meeting RSVP | Invited user | — | Invited user (until the meeting starts) | — |
 | ChecklistItems (per project) | Any user | Any user | Creator or admin | Creator or admin |
 | Expenses (per project) | Any user | Any user | Creator or admin | Creator or admin |
 | Decisions (per project) | Any user | Any user | Creator or admin | Creator or admin |
@@ -1188,6 +1194,7 @@ Every row is one folder in `server/prisma/migrations/`. Never edit an old one; a
 | `20261017095800_add_status_to_expenses` | Add status to expenses |
 | `20261019093000_add_decided_on_to_decisions` | Add decidedOn to decisions |
 | `20261021093700_add_released_on_to_releases` | Add releasedOn to releases |
+| `20261023093000_add_meeting_invitations` | Meeting invitations and RSVP, durationMinutes, meeting notification types |
 
 ## 16. Environment variables
 
@@ -1299,8 +1306,14 @@ Before asking for a review, click through each changed feature once.
 
 **Meetings**
 - [ ] Add one meeting with only the required fields; add one with every field.
-- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Try a duration under 15 or over 480; the form or the API shows a clear error.
 - [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+- [ ] Invite a user, then invite the same user again; the second shows the conflict message.
+- [ ] Invite a user who already has an overlapping meeting; the invite shows a clear error.
+- [ ] Answer Yes/No/Maybe and check the counts and the dashboard number change.
+- [ ] Try to answer or change a meeting that already started; a clear error shows.
+- [ ] Change the meeting time; every invited user gets a notification.
+- [ ] Delete the meeting and check its invitations and answers are gone.
 
 **ChecklistItems**
 - [ ] Add one checklist item with only the required fields; add one with every field.
