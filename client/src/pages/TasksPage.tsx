@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchProject } from '../api/projects';
 import { fetchSprints } from '../api/sprints';
@@ -55,7 +56,7 @@ export function TasksPage() {
     fetchTasks(projectId, {
       page,
       status: statusFilter || undefined,
-      sprintId: sprintFilter && sprintFilter !== 'backlog' ? sprintFilter : undefined,,
+      sprintId: sprintFilter && sprintFilter !== 'backlog' ? sprintFilter : undefined,
       backlog: sprintFilter === 'backlog' ? true : undefined,
     })
       .then((result) => {
