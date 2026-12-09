@@ -59,7 +59,7 @@ export async function decideExpense(id: string, actor: AuthUser, input: DecideEx
   if (expense.createdById === actor.userId) {
     throw AppError.forbidden('You cannot decide your own expense');
   }
-  const reason = input.reason?.trim();
+  const reason = input.reason?.trim() || undefined;
   if (input.decision === ExpenseDecisionOutcome.REJECTED && !reason) {
     throw AppError.badRequest('A rejection needs a reason');
   }
