@@ -40,6 +40,16 @@ model User {
 
   @@index([departmentId])
   @@index([designationId])
+  milestonesCreated Milestone[] @relation("MilestoneCreatedBy")
+  risksCreated Risk[] @relation("RiskCreatedBy")
+  documentsCreated ProjectDocument[] @relation("ProjectDocumentCreatedBy")
+  timeEntriesCreated TimeEntry[] @relation("TimeEntryCreatedBy")
+  sprintsCreated Sprint[] @relation("SprintCreatedBy")
+  meetingsCreated Meeting[] @relation("MeetingCreatedBy")
+  checklistItemsCreated ChecklistItem[] @relation("ChecklistItemCreatedBy")
+  expensesCreated Expense[] @relation("ExpenseCreatedBy")
+  decisionsCreated Decision[] @relation("DecisionCreatedBy")
+  releasesCreated Release[] @relation("ReleaseCreatedBy")
 }
 
 model Department {
@@ -81,6 +91,16 @@ model Project {
   name      String   @unique
   createdAt DateTime @default(now())
   tasks     Task[]
+  milestones Milestone[]
+  risks Risk[]
+  documents ProjectDocument[]
+  timeEntries TimeEntry[]
+  sprints Sprint[]
+  meetings Meeting[]
+  checklistItems ChecklistItem[]
+  expenses Expense[]
+  decisions Decision[]
+  releases Release[]
 }
 
 model Task {
@@ -109,4 +129,289 @@ model Comment {
   createdAt DateTime @default(now())
 
   @@index([taskId])
+}
+
+enum VendorStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+enum ProductLifecycle {
+  DRAFT
+  LIVE
+  RETIRED
+}
+
+enum AnnouncementStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum MilestoneStatus {
+  PLANNED
+  ACTIVE
+  DONE
+}
+
+enum RiskSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum RiskState {
+  OPEN
+  MITIGATED
+  CLOSED
+}
+
+enum SprintStatus {
+  PLANNED
+  ACTIVE
+  CLOSED
+}
+
+enum ExpenseStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum DecisionStatus {
+  PROPOSED
+  ACCEPTED
+  SUPERSEDED
+}
+
+enum ReleaseStatus {
+  PLANNED
+  SHIPPED
+  ROLLED_BACK
+}
+
+model Category {
+  id String @id @default(uuid())
+  name String @unique
+  description String?
+  color String?
+  createdAt DateTime @default(now())
+}
+
+model Tag {
+  id String @id @default(uuid())
+  name String @unique
+  description String?
+  createdAt DateTime @default(now())
+}
+
+model Team {
+  id String @id @default(uuid())
+  name String @unique
+  mission String?
+  size Int?
+  active Boolean @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Skill {
+  id String @id @default(uuid())
+  name String @unique
+  area String?
+  level Int?
+  createdAt DateTime @default(now())
+}
+
+model Location {
+  id String @id @default(uuid())
+  name String @unique
+  city String?
+  country String?
+  capacity Int?
+  createdAt DateTime @default(now())
+}
+
+model Vendor {
+  id String @id @default(uuid())
+  name String @unique
+  contactEmail String?
+  website String?
+  status VendorStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id String @id @default(uuid())
+  name String @unique
+  sku String?
+  priceCents Int?
+  lifecycle ProductLifecycle @default(DRAFT)
+  createdAt DateTime @default(now())
+}
+
+model Announcement {
+  id String @id @default(uuid())
+  title String
+  body String
+  status AnnouncementStatus @default(DRAFT)
+  publishAt DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Faq {
+  id String @id @default(uuid())
+  question String
+  answer String
+  position Int?
+  published Boolean @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Milestone {
+  id String @id @default(uuid())
+  title String
+  status MilestoneStatus @default(PLANNED)
+  dueDate DateTime? @db.Date
+  description String?
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("MilestoneCreatedBy", fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model Risk {
+  id String @id @default(uuid())
+  title String
+  severity RiskSeverity @default(MEDIUM)
+  state RiskState @default(OPEN)
+  mitigation String?
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("RiskCreatedBy", fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model ProjectDocument {
+  id String @id @default(uuid())
+  title String
+  url String
+  kind String?
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("ProjectDocumentCreatedBy", fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model TimeEntry {
+  id String @id @default(uuid())
+  note String
+  minutes Int
+  workedOn DateTime @db.Date
+  billable Boolean @default(false)
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("TimeEntryCreatedBy", fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model Sprint {
+  id String @id @default(uuid())
+  name String
+  goal String?
+  status SprintStatus @default(PLANNED)
+  startsOn DateTime? @db.Date
+  endsOn DateTime? @db.Date
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("SprintCreatedBy", fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model Meeting {
+  id String @id @default(uuid())
+  title String
+  scheduledAt DateTime
+  notes String?
+  place String?
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("MeetingCreatedBy", fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model ChecklistItem {
+  id String @id @default(uuid())
+  text String
+  done Boolean @default(false)
+  position Int?
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("ChecklistItemCreatedBy", fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model Expense {
+  id String @id @default(uuid())
+  description String
+  amountCents Int
+  currency String?
+  status ExpenseStatus @default(PENDING)
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("ExpenseCreatedBy", fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model Decision {
+  id String @id @default(uuid())
+  title String
+  outcome String?
+  status DecisionStatus @default(PROPOSED)
+  decidedOn DateTime? @db.Date
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("DecisionCreatedBy", fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model Release {
+  id String @id @default(uuid())
+  version String
+  notes String?
+  status ReleaseStatus @default(PLANNED)
+  releasedOn DateTime? @db.Date
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("ReleaseCreatedBy", fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
 }

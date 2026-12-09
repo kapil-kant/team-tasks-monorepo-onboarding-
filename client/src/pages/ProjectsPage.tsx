@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { createProject, fetchProjects } from '../api/projects';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { Pagination } from '../components/common/Pagination';
+import { PROJECT_SECTIONS } from '../constants/projectSections';
 import { useAuth } from '../hooks/useAuth';
 import { Project } from '../types';
 import { errorMessage } from '../utils/errors';
@@ -52,7 +53,12 @@ export function ProjectsPage() {
       <ul>
         {projects.map((project) => (
           <li key={project.id}>
-            <Link to={`/projects/${project.id}`}>{project.name}</Link>
+            <Link to={`/projects/${project.id}`}>{project.name}</Link>{' '}
+            {PROJECT_SECTIONS.map((section) => (
+              <Link key={section.path} to={`/projects/${project.id}/${section.path}`}>
+                {section.label}{' '}
+              </Link>
+            ))}
           </li>
         ))}
       </ul>

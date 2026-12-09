@@ -1,4 +1,5 @@
 import { Link, Outlet } from 'react-router-dom';
+import { NAV_ITEMS } from '../../constants/navItems';
 import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
 
@@ -9,16 +10,13 @@ export function AppLayout() {
   return (
     <div>
       <nav>
-        <Link to="/">Dashboard</Link> <Link to="/projects">Projects</Link> <Link to="/holidays">Holidays</Link>{' '}
-        <Link to="/notifications">Notifications{unread > 0 ? ` (${unread})` : ''}</Link>
-        {isAdmin && (
-          <>
-            {' '}
-            <Link to="/departments">Departments</Link> <Link to="/designations">Designations</Link>
-          </>
-        )}
+        {NAV_ITEMS.filter((item) => isAdmin || !item.adminOnly).map((item) => (
+          <Link key={item.path} to={item.path}>
+            {item.label}
+            {item.path === '/notifications' && unread > 0 ? ` (${unread})` : ''}{' '}
+          </Link>
+        ))}
         <span>
-          {' '}
           {user?.name} ({user?.role}){' '}
         </span>
         <button type="button" onClick={logout}>

@@ -69,3 +69,1244 @@ Monorepo with `client/` (React+Vite) and `server/` (Express+Prisma) packages at 
 3. `docs/knowledge-base/`: the article and its row in the README table.
 4. `npx tsc --noEmit` passes in `server/` and `client/`; `npm run lint` in `client/` has no warnings.
 5. Nothing in the change that the issue did not ask for.
+
+<!-- GENERATED BELOW -->
+
+## 12. Module reference
+
+One subsection per feature module. Each lists storage, endpoints, rules, screen and docs. Keep a module's subsection in step with its code.
+
+### 12.1 Categories
+
+Groups used to sort products, documents and announcements.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/categories/` |
+| Model | `Category` (`server/prisma/schema.prisma`) |
+| Scope | global list |
+| Write access | admins only (`requireRole(Role.ADMIN)`) |
+| Client page | `client/src/pages/CategoriesPage.tsx` |
+| Help article | `docs/knowledge-base/categories.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `name` | string | required; max 100 characters; unique |
+| `description` | text | optional; max 500 characters |
+| `color` | string | optional; max 7 characters; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/categories` | Any user | List, paginated; `search` filters |
+| GET | `/api/categories/:id` | Any user | One category |
+| POST | `/api/categories` | Admin | Create |
+| PATCH | `/api/categories/:id` | Admin | Change some fields |
+| DELETE | `/api/categories/:id` | Admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `categories.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `name` (case-insensitive).
+- `name` is unique: the service checks first and throws `AppError.conflict`; the unique index is the backstop.
+- Reads are open to every signed-in user.
+
+**Screen**
+
+- `CategoriesPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and an empty state.
+- The form and the Delete button show only for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.2 Tags
+
+Free-form tags any signed-in user can add.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/tags/` |
+| Model | `Tag` (`server/prisma/schema.prisma`) |
+| Scope | global list |
+| Write access | any signed-in user |
+| Client page | `client/src/pages/TagsPage.tsx` |
+| Help article | `docs/knowledge-base/tags.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `name` | string | required; max 50 characters; unique |
+| `description` | text | optional; max 200 characters |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/tags` | Any user | List, paginated; `search` filters |
+| GET | `/api/tags/:id` | Any user | One tag |
+| POST | `/api/tags` | Any user | Create |
+| PATCH | `/api/tags/:id` | Any user | Change some fields |
+| DELETE | `/api/tags/:id` | Any user | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `tags.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `name` (case-insensitive).
+- `name` is unique: the service checks first and throws `AppError.conflict`; the unique index is the backstop.
+- Reads are open to every signed-in user.
+
+**Screen**
+
+- `TagsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and an empty state.
+- Everyone can add and delete.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.3 Teams
+
+Teams that people and projects belong to.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/teams/` |
+| Model | `Team` (`server/prisma/schema.prisma`) |
+| Scope | global list |
+| Write access | admins only (`requireRole(Role.ADMIN)`) |
+| Client page | `client/src/pages/TeamsPage.tsx` |
+| Help article | `docs/knowledge-base/teams.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `name` | string | required; max 100 characters; unique |
+| `mission` | text | optional; max 500 characters |
+| `size` | int | optional; 1 to 1000; added later (see section 15) |
+| `active` | bool | optional; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/teams` | Any user | List, paginated; `search` filters |
+| GET | `/api/teams/:id` | Any user | One team |
+| POST | `/api/teams` | Admin | Create |
+| PATCH | `/api/teams/:id` | Admin | Change some fields |
+| DELETE | `/api/teams/:id` | Admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `teams.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `name` (case-insensitive).
+- `name` is unique: the service checks first and throws `AppError.conflict`; the unique index is the backstop.
+- Reads are open to every signed-in user.
+
+**Screen**
+
+- `TeamsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and an empty state.
+- The form and the Delete button show only for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.4 Skills
+
+Skills people can be matched to.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/skills/` |
+| Model | `Skill` (`server/prisma/schema.prisma`) |
+| Scope | global list |
+| Write access | admins only (`requireRole(Role.ADMIN)`) |
+| Client page | `client/src/pages/SkillsPage.tsx` |
+| Help article | `docs/knowledge-base/skills.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `name` | string | required; max 100 characters; unique |
+| `area` | string | optional; max 100 characters |
+| `level` | int | optional; 1 to 5; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/skills` | Any user | List, paginated; `search` filters |
+| GET | `/api/skills/:id` | Any user | One skill |
+| POST | `/api/skills` | Admin | Create |
+| PATCH | `/api/skills/:id` | Admin | Change some fields |
+| DELETE | `/api/skills/:id` | Admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `skills.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `name` (case-insensitive).
+- `name` is unique: the service checks first and throws `AppError.conflict`; the unique index is the backstop.
+- Reads are open to every signed-in user.
+
+**Screen**
+
+- `SkillsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and an empty state.
+- The form and the Delete button show only for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.5 Locations
+
+Offices and sites.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/locations/` |
+| Model | `Location` (`server/prisma/schema.prisma`) |
+| Scope | global list |
+| Write access | admins only (`requireRole(Role.ADMIN)`) |
+| Client page | `client/src/pages/LocationsPage.tsx` |
+| Help article | `docs/knowledge-base/locations.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `name` | string | required; max 100 characters; unique |
+| `city` | string | optional; max 100 characters |
+| `country` | string | optional; max 100 characters; added later (see section 15) |
+| `capacity` | int | optional; 0 to 100000; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/locations` | Any user | List, paginated; `search` filters |
+| GET | `/api/locations/:id` | Any user | One location |
+| POST | `/api/locations` | Admin | Create |
+| PATCH | `/api/locations/:id` | Admin | Change some fields |
+| DELETE | `/api/locations/:id` | Admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `locations.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `name` (case-insensitive).
+- `name` is unique: the service checks first and throws `AppError.conflict`; the unique index is the backstop.
+- Reads are open to every signed-in user.
+
+**Screen**
+
+- `LocationsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and an empty state.
+- The form and the Delete button show only for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.6 Vendors
+
+Outside companies we buy from.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/vendors/` |
+| Model | `Vendor` (`server/prisma/schema.prisma`) |
+| Scope | global list |
+| Write access | admins only (`requireRole(Role.ADMIN)`) |
+| Client page | `client/src/pages/VendorsPage.tsx` |
+| Help article | `docs/knowledge-base/vendors.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `name` | string | required; max 150 characters; unique |
+| `contactEmail` | string | optional; max 200 characters |
+| `website` | string | optional; max 200 characters; added later (see section 15) |
+| `status` | enum | optional; one of ACTIVE, PAUSED, ENDED, default ACTIVE; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/vendors` | Any user | List, paginated; `search`, `status` filters |
+| GET | `/api/vendors/:id` | Any user | One vendor |
+| POST | `/api/vendors` | Admin | Create |
+| PATCH | `/api/vendors/:id` | Admin | Change some fields |
+| DELETE | `/api/vendors/:id` | Admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `vendors.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `name` (case-insensitive).
+- The list also filters by `status`.
+- `name` is unique: the service checks first and throws `AppError.conflict`; the unique index is the backstop.
+- Reads are open to every signed-in user.
+
+**Screen**
+
+- `VendorsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and a filter and an empty state.
+- The form and the Delete button show only for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.7 Products
+
+Products the company sells.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/products/` |
+| Model | `Product` (`server/prisma/schema.prisma`) |
+| Scope | global list |
+| Write access | admins only (`requireRole(Role.ADMIN)`) |
+| Client page | `client/src/pages/ProductsPage.tsx` |
+| Help article | `docs/knowledge-base/products.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `name` | string | required; max 150 characters; unique |
+| `sku` | string | optional; max 50 characters |
+| `priceCents` | int | optional; 0 to 100000000; added later (see section 15) |
+| `lifecycle` | enum | optional; one of DRAFT, LIVE, RETIRED, default DRAFT; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/products` | Any user | List, paginated; `search`, `lifecycle` filters |
+| GET | `/api/products/:id` | Any user | One product |
+| POST | `/api/products` | Admin | Create |
+| PATCH | `/api/products/:id` | Admin | Change some fields |
+| DELETE | `/api/products/:id` | Admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `products.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `name` (case-insensitive).
+- The list also filters by `lifecycle`.
+- `name` is unique: the service checks first and throws `AppError.conflict`; the unique index is the backstop.
+- Reads are open to every signed-in user.
+
+**Screen**
+
+- `ProductsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and a filter and an empty state.
+- The form and the Delete button show only for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.8 Announcements
+
+Company news shown to everyone.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/announcements/` |
+| Model | `Announcement` (`server/prisma/schema.prisma`) |
+| Scope | global list |
+| Write access | admins only (`requireRole(Role.ADMIN)`) |
+| Client page | `client/src/pages/AnnouncementsPage.tsx` |
+| Help article | `docs/knowledge-base/announcements.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `title` | string | required; max 200 characters |
+| `body` | text | required; max 2000 characters |
+| `status` | enum | optional; one of DRAFT, PUBLISHED, default DRAFT |
+| `publishAt` | datetime | optional; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/announcements` | Any user | List, paginated; `search`, `status` filters |
+| GET | `/api/announcements/:id` | Any user | One announcement |
+| POST | `/api/announcements` | Admin | Create |
+| PATCH | `/api/announcements/:id` | Admin | Change some fields |
+| DELETE | `/api/announcements/:id` | Admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `announcements.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `title` (case-insensitive).
+- The list also filters by `status`.
+- Reads are open to every signed-in user.
+
+**Screen**
+
+- `AnnouncementsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and a filter and an empty state.
+- The form and the Delete button show only for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.9 Faqs
+
+Questions and answers for new joiners.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/faqs/` |
+| Model | `Faq` (`server/prisma/schema.prisma`) |
+| Scope | global list |
+| Write access | admins only (`requireRole(Role.ADMIN)`) |
+| Client page | `client/src/pages/FaqsPage.tsx` |
+| Help article | `docs/knowledge-base/faqs.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `question` | string | required; max 300 characters |
+| `answer` | text | required; max 2000 characters |
+| `position` | int | optional; 0 to 10000; added later (see section 15) |
+| `published` | bool | optional; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/faqs` | Any user | List, paginated; `search` filters |
+| GET | `/api/faqs/:id` | Any user | One FAQ |
+| POST | `/api/faqs` | Admin | Create |
+| PATCH | `/api/faqs/:id` | Admin | Change some fields |
+| DELETE | `/api/faqs/:id` | Admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `faqs.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `question` (case-insensitive).
+- Reads are open to every signed-in user.
+
+**Screen**
+
+- `FaqsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and an empty state.
+- The form and the Delete button show only for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.10 Milestones
+
+Dated goals inside a project.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/milestones/` |
+| Model | `Milestone` (`server/prisma/schema.prisma`) |
+| Scope | belongs to one project (`projectId`, `createdById`) |
+| Write access | create: any signed-in user; change/delete: creator or admin |
+| Client page | `client/src/pages/MilestonesPage.tsx` |
+| Help article | `docs/knowledge-base/milestones.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `title` | string | required; max 200 characters |
+| `status` | enum | optional; one of PLANNED, ACTIVE, DONE, default PLANNED |
+| `dueDate` | date | optional; added later (see section 15) |
+| `description` | text | optional; max 1000 characters; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/projects/:projectId/milestones` | Any user | List for one project, paginated |
+| POST | `/api/projects/:projectId/milestones` | Any user | Create; `createdById` is the caller |
+| GET | `/api/milestones/:id` | Any user | One milestone |
+| PATCH | `/api/milestones/:id` | Creator or admin | Change some fields |
+| DELETE | `/api/milestones/:id` | Creator or admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `milestones.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `title` (case-insensitive).
+- The list also filters by `status`.
+- The service calls `getProject(projectId)` first, so an unknown project gives 404.
+- `createdById` always comes from `req.user`, never from the request body.
+- Deleting a project deletes its milestones (`onDelete: Cascade`).
+
+**Screen**
+
+- `MilestonesPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and a filter and an empty state.
+- Delete shows for the creator and for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.11 Risks
+
+Things that could go wrong in a project.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/risks/` |
+| Model | `Risk` (`server/prisma/schema.prisma`) |
+| Scope | belongs to one project (`projectId`, `createdById`) |
+| Write access | create: any signed-in user; change/delete: creator or admin |
+| Client page | `client/src/pages/RisksPage.tsx` |
+| Help article | `docs/knowledge-base/risks.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `title` | string | required; max 200 characters |
+| `severity` | enum | optional; one of LOW, MEDIUM, HIGH, default MEDIUM |
+| `state` | enum | optional; one of OPEN, MITIGATED, CLOSED, default OPEN; added later (see section 15) |
+| `mitigation` | text | optional; max 1000 characters; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/projects/:projectId/risks` | Any user | List for one project, paginated |
+| POST | `/api/projects/:projectId/risks` | Any user | Create; `createdById` is the caller |
+| GET | `/api/risks/:id` | Any user | One risk |
+| PATCH | `/api/risks/:id` | Creator or admin | Change some fields |
+| DELETE | `/api/risks/:id` | Creator or admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `risks.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `title` (case-insensitive).
+- The list also filters by `severity`.
+- The service calls `getProject(projectId)` first, so an unknown project gives 404.
+- `createdById` always comes from `req.user`, never from the request body.
+- Deleting a project deletes its risks (`onDelete: Cascade`).
+
+**Screen**
+
+- `RisksPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and a filter and an empty state.
+- Delete shows for the creator and for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.12 ProjectDocuments
+
+Links to project documents.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/documents/` |
+| Model | `ProjectDocument` (`server/prisma/schema.prisma`) |
+| Scope | belongs to one project (`projectId`, `createdById`) |
+| Write access | create: any signed-in user; change/delete: creator or admin |
+| Client page | `client/src/pages/ProjectDocumentsPage.tsx` |
+| Help article | `docs/knowledge-base/documents.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `title` | string | required; max 200 characters |
+| `url` | string | required; max 500 characters |
+| `kind` | string | optional; max 50 characters; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/projects/:projectId/documents` | Any user | List for one project, paginated |
+| POST | `/api/projects/:projectId/documents` | Any user | Create; `createdById` is the caller |
+| GET | `/api/documents/:id` | Any user | One document |
+| PATCH | `/api/documents/:id` | Creator or admin | Change some fields |
+| DELETE | `/api/documents/:id` | Creator or admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `documents.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `title` (case-insensitive).
+- The service calls `getProject(projectId)` first, so an unknown project gives 404.
+- `createdById` always comes from `req.user`, never from the request body.
+- Deleting a project deletes its documents (`onDelete: Cascade`).
+
+**Screen**
+
+- `ProjectDocumentsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and an empty state.
+- Delete shows for the creator and for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.13 TimeEntries
+
+Hours people spent on a project.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/time-entries/` |
+| Model | `TimeEntry` (`server/prisma/schema.prisma`) |
+| Scope | belongs to one project (`projectId`, `createdById`) |
+| Write access | create: any signed-in user; change/delete: creator or admin |
+| Client page | `client/src/pages/TimeEntriesPage.tsx` |
+| Help article | `docs/knowledge-base/time-entries.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `note` | string | required; max 300 characters |
+| `minutes` | int | required; 1 to 1440 |
+| `workedOn` | date | required |
+| `billable` | bool | optional; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/projects/:projectId/time-entries` | Any user | List for one project, paginated |
+| POST | `/api/projects/:projectId/time-entries` | Any user | Create; `createdById` is the caller |
+| GET | `/api/time-entries/:id` | Any user | One time entry |
+| PATCH | `/api/time-entries/:id` | Creator or admin | Change some fields |
+| DELETE | `/api/time-entries/:id` | Creator or admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `time-entries.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `note` (case-insensitive).
+- The service calls `getProject(projectId)` first, so an unknown project gives 404.
+- `createdById` always comes from `req.user`, never from the request body.
+- Deleting a project deletes its time entries (`onDelete: Cascade`).
+
+**Screen**
+
+- `TimeEntriesPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and an empty state.
+- Delete shows for the creator and for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.14 Sprints
+
+Short work cycles.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/sprints/` |
+| Model | `Sprint` (`server/prisma/schema.prisma`) |
+| Scope | belongs to one project (`projectId`, `createdById`) |
+| Write access | create: any signed-in user; change/delete: creator or admin |
+| Client page | `client/src/pages/SprintsPage.tsx` |
+| Help article | `docs/knowledge-base/sprints.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `name` | string | required; max 100 characters |
+| `goal` | text | optional; max 500 characters |
+| `status` | enum | optional; one of PLANNED, ACTIVE, CLOSED, default PLANNED; added later (see section 15) |
+| `startsOn` | date | optional; added later (see section 15) |
+| `endsOn` | date | optional; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/projects/:projectId/sprints` | Any user | List for one project, paginated |
+| POST | `/api/projects/:projectId/sprints` | Any user | Create; `createdById` is the caller |
+| GET | `/api/sprints/:id` | Any user | One sprint |
+| PATCH | `/api/sprints/:id` | Creator or admin | Change some fields |
+| DELETE | `/api/sprints/:id` | Creator or admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `sprints.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `name` (case-insensitive).
+- The list also filters by `status`.
+- The service calls `getProject(projectId)` first, so an unknown project gives 404.
+- `createdById` always comes from `req.user`, never from the request body.
+- Deleting a project deletes its sprints (`onDelete: Cascade`).
+
+**Screen**
+
+- `SprintsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and a filter and an empty state.
+- Delete shows for the creator and for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.15 Meetings
+
+Project meetings and their notes.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/meetings/` |
+| Model | `Meeting` (`server/prisma/schema.prisma`) |
+| Scope | belongs to one project (`projectId`, `createdById`) |
+| Write access | create: any signed-in user; change/delete: creator or admin |
+| Client page | `client/src/pages/MeetingsPage.tsx` |
+| Help article | `docs/knowledge-base/meetings.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `title` | string | required; max 200 characters |
+| `scheduledAt` | datetime | required |
+| `notes` | text | optional; max 2000 characters; added later (see section 15) |
+| `place` | string | optional; max 200 characters; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/projects/:projectId/meetings` | Any user | List for one project, paginated |
+| POST | `/api/projects/:projectId/meetings` | Any user | Create; `createdById` is the caller |
+| GET | `/api/meetings/:id` | Any user | One meeting |
+| PATCH | `/api/meetings/:id` | Creator or admin | Change some fields |
+| DELETE | `/api/meetings/:id` | Creator or admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `meetings.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `title` (case-insensitive).
+- The service calls `getProject(projectId)` first, so an unknown project gives 404.
+- `createdById` always comes from `req.user`, never from the request body.
+- Deleting a project deletes its meetings (`onDelete: Cascade`).
+
+**Screen**
+
+- `MeetingsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and an empty state.
+- Delete shows for the creator and for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.16 ChecklistItems
+
+Small to-do lines that belong to a project.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/checklist-items/` |
+| Model | `ChecklistItem` (`server/prisma/schema.prisma`) |
+| Scope | belongs to one project (`projectId`, `createdById`) |
+| Write access | create: any signed-in user; change/delete: creator or admin |
+| Client page | `client/src/pages/ChecklistItemsPage.tsx` |
+| Help article | `docs/knowledge-base/checklist-items.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `text` | string | required; max 300 characters |
+| `done` | bool | optional; added later (see section 15) |
+| `position` | int | optional; 0 to 10000; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/projects/:projectId/checklist-items` | Any user | List for one project, paginated |
+| POST | `/api/projects/:projectId/checklist-items` | Any user | Create; `createdById` is the caller |
+| GET | `/api/checklist-items/:id` | Any user | One checklist item |
+| PATCH | `/api/checklist-items/:id` | Creator or admin | Change some fields |
+| DELETE | `/api/checklist-items/:id` | Creator or admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `checklist-items.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `text` (case-insensitive).
+- The service calls `getProject(projectId)` first, so an unknown project gives 404.
+- `createdById` always comes from `req.user`, never from the request body.
+- Deleting a project deletes its checklist items (`onDelete: Cascade`).
+
+**Screen**
+
+- `ChecklistItemsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and an empty state.
+- Delete shows for the creator and for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.17 Expenses
+
+Money spent on a project.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/expenses/` |
+| Model | `Expense` (`server/prisma/schema.prisma`) |
+| Scope | belongs to one project (`projectId`, `createdById`) |
+| Write access | create: any signed-in user; change/delete: creator or admin |
+| Client page | `client/src/pages/ExpensesPage.tsx` |
+| Help article | `docs/knowledge-base/expenses.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `description` | string | required; max 300 characters |
+| `amountCents` | int | required; 1 to 1000000000 |
+| `currency` | string | optional; max 3 characters; added later (see section 15) |
+| `status` | enum | optional; one of PENDING, APPROVED, REJECTED, default PENDING; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/projects/:projectId/expenses` | Any user | List for one project, paginated |
+| POST | `/api/projects/:projectId/expenses` | Any user | Create; `createdById` is the caller |
+| GET | `/api/expenses/:id` | Any user | One expense |
+| PATCH | `/api/expenses/:id` | Creator or admin | Change some fields |
+| DELETE | `/api/expenses/:id` | Creator or admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `expenses.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `description` (case-insensitive).
+- The list also filters by `status`.
+- The service calls `getProject(projectId)` first, so an unknown project gives 404.
+- `createdById` always comes from `req.user`, never from the request body.
+- Deleting a project deletes its expenses (`onDelete: Cascade`).
+
+**Screen**
+
+- `ExpensesPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and a filter and an empty state.
+- Delete shows for the creator and for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.18 Decisions
+
+A record of what was decided and why.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/decisions/` |
+| Model | `Decision` (`server/prisma/schema.prisma`) |
+| Scope | belongs to one project (`projectId`, `createdById`) |
+| Write access | create: any signed-in user; change/delete: creator or admin |
+| Client page | `client/src/pages/DecisionsPage.tsx` |
+| Help article | `docs/knowledge-base/decisions.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `title` | string | required; max 200 characters |
+| `outcome` | text | optional; max 1000 characters |
+| `status` | enum | optional; one of PROPOSED, ACCEPTED, SUPERSEDED, default PROPOSED; added later (see section 15) |
+| `decidedOn` | date | optional; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/projects/:projectId/decisions` | Any user | List for one project, paginated |
+| POST | `/api/projects/:projectId/decisions` | Any user | Create; `createdById` is the caller |
+| GET | `/api/decisions/:id` | Any user | One decision |
+| PATCH | `/api/decisions/:id` | Creator or admin | Change some fields |
+| DELETE | `/api/decisions/:id` | Creator or admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `decisions.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `title` (case-insensitive).
+- The list also filters by `status`.
+- The service calls `getProject(projectId)` first, so an unknown project gives 404.
+- `createdById` always comes from `req.user`, never from the request body.
+- Deleting a project deletes its decisions (`onDelete: Cascade`).
+
+**Screen**
+
+- `DecisionsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and a filter and an empty state.
+- Delete shows for the creator and for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+### 12.19 Releases
+
+Versions shipped from a project.
+
+| Item | Value |
+|---|---|
+| Folder | `server/src/modules/releases/` |
+| Model | `Release` (`server/prisma/schema.prisma`) |
+| Scope | belongs to one project (`projectId`, `createdById`) |
+| Write access | create: any signed-in user; change/delete: creator or admin |
+| Client page | `client/src/pages/ReleasesPage.tsx` |
+| Help article | `docs/knowledge-base/releases.md` |
+
+**Fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `version` | string | required; max 50 characters |
+| `notes` | text | optional; max 2000 characters |
+| `status` | enum | optional; one of PLANNED, SHIPPED, ROLLED_BACK, default PLANNED; added later (see section 15) |
+| `releasedOn` | date | optional; added later (see section 15) |
+
+**Endpoints**
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/projects/:projectId/releases` | Any user | List for one project, paginated |
+| POST | `/api/projects/:projectId/releases` | Any user | Create; `createdById` is the caller |
+| GET | `/api/releases/:id` | Any user | One release |
+| PATCH | `/api/releases/:id` | Creator or admin | Change some fields |
+| DELETE | `/api/releases/:id` | Creator or admin | Delete |
+
+**Rules**
+
+- Request bodies and query strings are checked by zod schemas in `releases.schema.ts`; update uses `.partial()` of the create schema.
+- The list uses `paginate()` and `sendPage()`; `search` matches `version` (case-insensitive).
+- The list also filters by `status`.
+- The service calls `getProject(projectId)` first, so an unknown project gives 404.
+- `createdById` always comes from `req.user`, never from the request body.
+- Deleting a project deletes its releases (`onDelete: Cascade`).
+
+**Screen**
+
+- `ReleasesPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and a filter and an empty state.
+- Delete shows for the creator and for admins.
+- Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
+
+## 13. Endpoint index
+
+| Method | Path | Who |
+|---|---|---|
+| GET | `/api/health` | Public |
+| POST | `/api/auth/register` | Public |
+| POST | `/api/auth/login` | Public |
+| GET | `/api/auth/me` | Signed in |
+| GET | `/api/users` | Admin |
+| PATCH | `/api/users/:userId/organization` | Admin |
+| GET | `/api/projects` | Signed in |
+| GET | `/api/projects/:id` | Signed in |
+| POST | `/api/projects` | Admin |
+| GET | `/api/projects/:projectId/tasks` | Signed in |
+| POST | `/api/projects/:projectId/tasks` | Signed in |
+| PATCH | `/api/tasks/:taskId/status` | Signed in |
+| PATCH | `/api/tasks/:taskId/assignee` | Admin |
+| GET | `/api/tasks/:taskId/comments` | Signed in |
+| POST | `/api/tasks/:taskId/comments` | Signed in |
+| GET | `/api/departments` | Signed in |
+| POST | `/api/departments` | Admin |
+| PATCH | `/api/departments/:departmentId` | Admin |
+| DELETE | `/api/departments/:departmentId` | Admin |
+| GET | `/api/designations` | Signed in |
+| POST | `/api/designations` | Admin |
+| PATCH | `/api/designations/:designationId` | Admin |
+| DELETE | `/api/designations/:designationId` | Admin |
+| GET | `/api/holidays` | Signed in |
+| POST | `/api/holidays` | Admin |
+| DELETE | `/api/holidays/:holidayId` | Admin |
+| GET | `/api/notifications` | Signed in (own) |
+| GET | `/api/notifications/unread-count` | Signed in (own) |
+| POST | `/api/notifications/read-all` | Signed in (own) |
+| PATCH | `/api/notifications/:notificationId/read` | Signed in (own) |
+| GET | `/api/dashboard/summary` | Signed in |
+| GET | `/api/categories` | Any user |
+| GET | `/api/categories/:id` | Any user |
+| POST | `/api/categories` | Admin |
+| PATCH | `/api/categories/:id` | Admin |
+| DELETE | `/api/categories/:id` | Admin |
+| GET | `/api/tags` | Any user |
+| GET | `/api/tags/:id` | Any user |
+| POST | `/api/tags` | Any user |
+| PATCH | `/api/tags/:id` | Any user |
+| DELETE | `/api/tags/:id` | Any user |
+| GET | `/api/teams` | Any user |
+| GET | `/api/teams/:id` | Any user |
+| POST | `/api/teams` | Admin |
+| PATCH | `/api/teams/:id` | Admin |
+| DELETE | `/api/teams/:id` | Admin |
+| GET | `/api/skills` | Any user |
+| GET | `/api/skills/:id` | Any user |
+| POST | `/api/skills` | Admin |
+| PATCH | `/api/skills/:id` | Admin |
+| DELETE | `/api/skills/:id` | Admin |
+| GET | `/api/locations` | Any user |
+| GET | `/api/locations/:id` | Any user |
+| POST | `/api/locations` | Admin |
+| PATCH | `/api/locations/:id` | Admin |
+| DELETE | `/api/locations/:id` | Admin |
+| GET | `/api/vendors` | Any user |
+| GET | `/api/vendors/:id` | Any user |
+| POST | `/api/vendors` | Admin |
+| PATCH | `/api/vendors/:id` | Admin |
+| DELETE | `/api/vendors/:id` | Admin |
+| GET | `/api/products` | Any user |
+| GET | `/api/products/:id` | Any user |
+| POST | `/api/products` | Admin |
+| PATCH | `/api/products/:id` | Admin |
+| DELETE | `/api/products/:id` | Admin |
+| GET | `/api/announcements` | Any user |
+| GET | `/api/announcements/:id` | Any user |
+| POST | `/api/announcements` | Admin |
+| PATCH | `/api/announcements/:id` | Admin |
+| DELETE | `/api/announcements/:id` | Admin |
+| GET | `/api/faqs` | Any user |
+| GET | `/api/faqs/:id` | Any user |
+| POST | `/api/faqs` | Admin |
+| PATCH | `/api/faqs/:id` | Admin |
+| DELETE | `/api/faqs/:id` | Admin |
+| GET | `/api/projects/:projectId/milestones` | Any user |
+| POST | `/api/projects/:projectId/milestones` | Any user |
+| GET | `/api/milestones/:id` | Any user |
+| PATCH | `/api/milestones/:id` | Creator or admin |
+| DELETE | `/api/milestones/:id` | Creator or admin |
+| GET | `/api/projects/:projectId/risks` | Any user |
+| POST | `/api/projects/:projectId/risks` | Any user |
+| GET | `/api/risks/:id` | Any user |
+| PATCH | `/api/risks/:id` | Creator or admin |
+| DELETE | `/api/risks/:id` | Creator or admin |
+| GET | `/api/projects/:projectId/documents` | Any user |
+| POST | `/api/projects/:projectId/documents` | Any user |
+| GET | `/api/documents/:id` | Any user |
+| PATCH | `/api/documents/:id` | Creator or admin |
+| DELETE | `/api/documents/:id` | Creator or admin |
+| GET | `/api/projects/:projectId/time-entries` | Any user |
+| POST | `/api/projects/:projectId/time-entries` | Any user |
+| GET | `/api/time-entries/:id` | Any user |
+| PATCH | `/api/time-entries/:id` | Creator or admin |
+| DELETE | `/api/time-entries/:id` | Creator or admin |
+| GET | `/api/projects/:projectId/sprints` | Any user |
+| POST | `/api/projects/:projectId/sprints` | Any user |
+| GET | `/api/sprints/:id` | Any user |
+| PATCH | `/api/sprints/:id` | Creator or admin |
+| DELETE | `/api/sprints/:id` | Creator or admin |
+| GET | `/api/projects/:projectId/meetings` | Any user |
+| POST | `/api/projects/:projectId/meetings` | Any user |
+| GET | `/api/meetings/:id` | Any user |
+| PATCH | `/api/meetings/:id` | Creator or admin |
+| DELETE | `/api/meetings/:id` | Creator or admin |
+| GET | `/api/projects/:projectId/checklist-items` | Any user |
+| POST | `/api/projects/:projectId/checklist-items` | Any user |
+| GET | `/api/checklist-items/:id` | Any user |
+| PATCH | `/api/checklist-items/:id` | Creator or admin |
+| DELETE | `/api/checklist-items/:id` | Creator or admin |
+| GET | `/api/projects/:projectId/expenses` | Any user |
+| POST | `/api/projects/:projectId/expenses` | Any user |
+| GET | `/api/expenses/:id` | Any user |
+| PATCH | `/api/expenses/:id` | Creator or admin |
+| DELETE | `/api/expenses/:id` | Creator or admin |
+| GET | `/api/projects/:projectId/decisions` | Any user |
+| POST | `/api/projects/:projectId/decisions` | Any user |
+| GET | `/api/decisions/:id` | Any user |
+| PATCH | `/api/decisions/:id` | Creator or admin |
+| DELETE | `/api/decisions/:id` | Creator or admin |
+| GET | `/api/projects/:projectId/releases` | Any user |
+| POST | `/api/projects/:projectId/releases` | Any user |
+| GET | `/api/releases/:id` | Any user |
+| PATCH | `/api/releases/:id` | Creator or admin |
+| DELETE | `/api/releases/:id` | Creator or admin |
+
+## 14. Permission matrix
+
+| Feature | Read | Create | Change | Delete |
+|---|---|---|---|---|
+| Projects | Any user | Admin | — | — |
+| Tasks | Any user | Any user | Status: any user; assignee: admin | — |
+| Comments | Any user | Any user | — | — |
+| Departments, designations, holidays | Any user | Admin | Admin | Admin |
+| Notifications | Owner | System | Owner (mark read) | — |
+| Categories | Any user | Admin | Admin | Admin |
+| Tags | Any user | Any user | Any user | Any user |
+| Teams | Any user | Admin | Admin | Admin |
+| Skills | Any user | Admin | Admin | Admin |
+| Locations | Any user | Admin | Admin | Admin |
+| Vendors | Any user | Admin | Admin | Admin |
+| Products | Any user | Admin | Admin | Admin |
+| Announcements | Any user | Admin | Admin | Admin |
+| Faqs | Any user | Admin | Admin | Admin |
+| Milestones (per project) | Any user | Any user | Creator or admin | Creator or admin |
+| Risks (per project) | Any user | Any user | Creator or admin | Creator or admin |
+| ProjectDocuments (per project) | Any user | Any user | Creator or admin | Creator or admin |
+| TimeEntries (per project) | Any user | Any user | Creator or admin | Creator or admin |
+| Sprints (per project) | Any user | Any user | Creator or admin | Creator or admin |
+| Meetings (per project) | Any user | Any user | Creator or admin | Creator or admin |
+| ChecklistItems (per project) | Any user | Any user | Creator or admin | Creator or admin |
+| Expenses (per project) | Any user | Any user | Creator or admin | Creator or admin |
+| Decisions (per project) | Any user | Any user | Creator or admin | Creator or admin |
+| Releases (per project) | Any user | Any user | Creator or admin | Creator or admin |
+
+## 15. Migration history
+
+Every row is one folder in `server/prisma/migrations/`. Never edit an old one; add a new folder.
+
+| Folder | What |
+|---|---|
+| `20261201000000_init` | Projects and tasks |
+| `20261205000000_task_due_date` | Task due date |
+| `20261208000000_add_users_and_roles` | Users and the Role enum |
+| `20261209000000_add_task_assignee_and_comments` | Task assignee and comments |
+| `20261211000000_add_departments_and_designations` | Departments, designations, user links |
+| `20261212000000_add_holidays` | Holidays |
+| `20261213000000_add_notifications` | Notifications |
+| `20261214000000_add_categories` | Create the category table |
+| `20261215000000_add_tags` | Create the tag table |
+| `20261216000000_add_teams` | Create the team table |
+| `20261217000000_add_skills` | Create the skill table |
+| `20261218000000_add_locations` | Create the location table |
+| `20261219000000_add_vendors` | Create the vendor table |
+| `20261220000000_add_products` | Create the product table |
+| `20261221000000_add_announcements` | Create the announcement table |
+| `20261222000000_add_color_to_categories` | Add color to categories |
+| `20261223000000_add_faqs` | Create the FAQ table |
+| `20261224000000_add_milestones` | Create the milestone table |
+| `20261225000000_add_size_to_teams` | Add size to teams |
+| `20261226000000_add_risks` | Create the risk table |
+| `20261227000000_add_level_to_skills` | Add level to skills |
+| `20261228000000_add_documents` | Create the document table |
+| `20261229000000_add_country_to_locations` | Add country to locations |
+| `20261230000000_add_time_entries` | Create the time entry table |
+| `20261231000000_add_website_to_vendors` | Add website to vendors |
+| `20270101000000_add_sprints` | Create the sprint table |
+| `20270102000000_add_price_cents_to_products` | Add priceCents to products |
+| `20270103000000_add_meetings` | Create the meeting table |
+| `20270104000000_add_publish_at_to_announcements` | Add publishAt to announcements |
+| `20270105000000_add_checklist_items` | Create the checklist item table |
+| `20270106000000_add_position_to_faqs` | Add position to FAQs |
+| `20270107000000_add_expenses` | Create the expense table |
+| `20270108000000_add_active_to_teams` | Add active to teams |
+| `20270109000000_add_due_date_to_milestones` | Add dueDate to milestones |
+| `20270110000000_add_decisions` | Create the decision table |
+| `20270111000000_add_state_to_risks` | Add state to risks |
+| `20270112000000_add_releases` | Create the release table |
+| `20270113000000_add_capacity_to_locations` | Add capacity to locations |
+| `20270114000000_add_kind_to_documents` | Add kind to documents |
+| `20270115000000_add_status_to_vendors` | Add status to vendors |
+| `20270116000000_add_billable_to_time_entries` | Add billable to time entries |
+| `20270117000000_add_lifecycle_to_products` | Add lifecycle to products |
+| `20270118000000_add_status_to_sprints` | Add status to sprints |
+| `20270119000000_add_notes_to_meetings` | Add notes to meetings |
+| `20270120000000_add_published_to_faqs` | Add published to FAQs |
+| `20270121000000_add_done_to_checklist_items` | Add done to checklist items |
+| `20270122000000_add_description_to_milestones` | Add description to milestones |
+| `20270123000000_add_currency_to_expenses` | Add currency to expenses |
+| `20270124000000_add_mitigation_to_risks` | Add mitigation to risks |
+| `20270125000000_add_status_to_decisions` | Add status to decisions |
+| `20270126000000_add_status_to_releases` | Add status to releases |
+| `20270127000000_add_starts_on_and_ends_on_to_sprints` | Add startsOn, endsOn to sprints |
+| `20270128000000_add_place_to_meetings` | Add place to meetings |
+| `20270129000000_add_position_to_checklist_items` | Add position to checklist items |
+| `20270130000000_add_status_to_expenses` | Add status to expenses |
+| `20270131000000_add_decided_on_to_decisions` | Add decidedOn to decisions |
+| `20270201000000_add_released_on_to_releases` | Add releasedOn to releases |
+
+## 16. Environment variables
+
+| Name | Used by | Notes |
+|---|---|---|
+| `DATABASE_URL` | server, Prisma | PostgreSQL connection string |
+| `PORT` | server | default 3001 |
+| `JWT_SECRET` | server | long random string; the server refuses to sign tokens without it |
+| `RATE_LIMIT_PER_MINUTE` | server | login/register limit per IP, default 30 |
+
+## 17. Error codes
+
+| HTTP | `code` | When |
+|---|---|---|
+| 400 | `BAD_REQUEST` | zod validation failed or the input is not allowed |
+| 401 | `UNAUTHORIZED` | missing, invalid or expired token; wrong login |
+| 403 | `FORBIDDEN` | the role or ownership check failed |
+| 404 | `NOT_FOUND` | the record, or its parent project, does not exist |
+| 409 | `CONFLICT` | a unique name or date is already taken |
+| 429 | `RATE_LIMITED` | too many requests from one address |
+| 500 | `INTERNAL` | anything else; the real error goes to the log only |
+
+## 18. Manual check list
+
+Before asking for a review, click through each changed feature once.
+
+**Categories**
+- [ ] Add one category with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Add the same name twice; the second shows the conflict message.
+- [ ] Sign in as a member and check the form and Delete are hidden and the API answers 403.
+
+**Tags**
+- [ ] Add one tag with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Add the same name twice; the second shows the conflict message.
+- [ ] Sign in as a second user and check you cannot delete someone else's entry (403).
+
+**Teams**
+- [ ] Add one team with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Add the same name twice; the second shows the conflict message.
+- [ ] Sign in as a member and check the form and Delete are hidden and the API answers 403.
+
+**Skills**
+- [ ] Add one skill with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Add the same name twice; the second shows the conflict message.
+- [ ] Sign in as a member and check the form and Delete are hidden and the API answers 403.
+
+**Locations**
+- [ ] Add one location with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Add the same name twice; the second shows the conflict message.
+- [ ] Sign in as a member and check the form and Delete are hidden and the API answers 403.
+
+**Vendors**
+- [ ] Add one vendor with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Add the same name twice; the second shows the conflict message.
+- [ ] Use the status filter; only matching rows stay and the page resets to 1.
+- [ ] Sign in as a member and check the form and Delete are hidden and the API answers 403.
+
+**Products**
+- [ ] Add one product with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Add the same name twice; the second shows the conflict message.
+- [ ] Use the lifecycle filter; only matching rows stay and the page resets to 1.
+- [ ] Sign in as a member and check the form and Delete are hidden and the API answers 403.
+
+**Announcements**
+- [ ] Add one announcement with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Use the status filter; only matching rows stay and the page resets to 1.
+- [ ] Sign in as a member and check the form and Delete are hidden and the API answers 403.
+
+**Faqs**
+- [ ] Add one FAQ with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Sign in as a member and check the form and Delete are hidden and the API answers 403.
+
+**Milestones**
+- [ ] Add one milestone with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Use the status filter; only matching rows stay and the page resets to 1.
+- [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+
+**Risks**
+- [ ] Add one risk with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Use the severity filter; only matching rows stay and the page resets to 1.
+- [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+
+**ProjectDocuments**
+- [ ] Add one document with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+
+**TimeEntries**
+- [ ] Add one time entry with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+
+**Sprints**
+- [ ] Add one sprint with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Use the status filter; only matching rows stay and the page resets to 1.
+- [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+
+**Meetings**
+- [ ] Add one meeting with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+
+**ChecklistItems**
+- [ ] Add one checklist item with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+
+**Expenses**
+- [ ] Add one expense with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Use the status filter; only matching rows stay and the page resets to 1.
+- [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+
+**Decisions**
+- [ ] Add one decision with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Use the status filter; only matching rows stay and the page resets to 1.
+- [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+
+**Releases**
+- [ ] Add one release with only the required fields; add one with every field.
+- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Use the status filter; only matching rows stay and the page resets to 1.
+- [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+
+## 19. Deviations log
+
+| Date | Change | Why |
+|---|---|---|
+| 2026-12-10 | Generic `ResourceForm` for simple create forms | many modules have the same plain form |
+| 2026-12-12 | `createdBy` relations have no cascade | a user with entries cannot be deleted by accident |
+| 2026-12-14 | Update schemas are `.partial()` of create | one place to change a rule |

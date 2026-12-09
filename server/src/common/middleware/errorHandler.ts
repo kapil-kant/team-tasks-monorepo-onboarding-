@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
+import { logger } from '../../lib/logger';
 import { AppError } from '../errors/AppError';
 
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
@@ -11,6 +12,6 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: err.issues[0]?.message ?? 'Invalid request' } });
     return;
   }
-  console.error(err);
+  logger.error('Unhandled error', { error: err instanceof Error ? err.message : String(err) });
   res.status(500).json({ success: false, error: { code: 'INTERNAL', message: 'Something went wrong' } });
 }

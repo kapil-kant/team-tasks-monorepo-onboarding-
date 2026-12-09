@@ -88,3 +88,190 @@ export interface DashboardSummary {
   myOpenTasks: number;
   projects: number;
 }
+
+// ---- generated modules ----
+export interface Category {
+  id: string;
+  name: string;
+  description: string | null;
+  color: string | null;
+  createdAt: string;
+}
+
+export interface Tag {
+  id: string;
+  name: string;
+  description: string | null;
+  createdAt: string;
+}
+
+export interface Team {
+  id: string;
+  name: string;
+  mission: string | null;
+  size: number | null;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface Skill {
+  id: string;
+  name: string;
+  area: string | null;
+  level: number | null;
+  createdAt: string;
+}
+
+export interface Location {
+  id: string;
+  name: string;
+  city: string | null;
+  country: string | null;
+  capacity: number | null;
+  createdAt: string;
+}
+
+export interface Vendor {
+  id: string;
+  name: string;
+  contactEmail: string | null;
+  website: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  sku: string | null;
+  priceCents: number | null;
+  lifecycle: string;
+  createdAt: string;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  status: string;
+  publishAt: string | null;
+  createdAt: string;
+}
+
+export interface Faq {
+  id: string;
+  question: string;
+  answer: string;
+  position: number | null;
+  published: boolean;
+  createdAt: string;
+}
+
+export interface Milestone {
+  id: string;
+  title: string;
+  status: string;
+  dueDate: string | null;
+  description: string | null;
+  projectId: string;
+  createdById: string;
+  createdAt: string;
+}
+
+export interface Risk {
+  id: string;
+  title: string;
+  severity: string;
+  state: string;
+  mitigation: string | null;
+  projectId: string;
+  createdById: string;
+  createdAt: string;
+}
+
+export interface ProjectDocument {
+  id: string;
+  title: string;
+  url: string;
+  kind: string | null;
+  projectId: string;
+  createdById: string;
+  createdAt: string;
+}
+
+export interface TimeEntry {
+  id: string;
+  note: string;
+  minutes: number;
+  workedOn: string;
+  billable: boolean;
+  projectId: string;
+  createdById: string;
+  createdAt: string;
+}
+
+export interface Sprint {
+  id: string;
+  name: string;
+  goal: string | null;
+  status: string;
+  startsOn: string | null;
+  endsOn: string | null;
+  projectId: string;
+  createdById: string;
+  createdAt: string;
+}
+
+export interface Meeting {
+  id: string;
+  title: string;
+  scheduledAt: string;
+  notes: string | null;
+  place: string | null;
+  projectId: string;
+  createdById: string;
+  createdAt: string;
+}
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+  position: number | null;
+  projectId: string;
+  createdById: string;
+  createdAt: string;
+}
+
+export interface Expense {
+  id: string;
+  description: string;
+  amountCents: number;
+  currency: string | null;
+  status: string;
+  projectId: string;
+  createdById: string;
+  createdAt: string;
+}
+
+export interface Decision {
+  id: string;
+  title: string;
+  outcome: string | null;
+  status: string;
+  decidedOn: string | null;
+  projectId: string;
+  createdById: string;
+  createdAt: string;
+}
+
+export interface Release {
+  id: string;
+  version: string;
+  notes: string | null;
+  status: string;
+  releasedOn: string | null;
+  projectId: string;
+  createdById: string;
+  createdAt: string;
+}
