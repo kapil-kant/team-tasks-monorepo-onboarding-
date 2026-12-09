@@ -9,3 +9,7 @@ server/src/modules/tasks/tasks.controller.ts: Task controllers that parse reques
 server/src/modules/tasks/tasks.service.ts: Task service doing Prisma queries, existence checks with AppError.notFound, and paginated listing.
 server/src/modules/tasks/tasks.schema.ts: Zod schemas and inferred input types for task create/status/assign/list, extending paginationQuerySchema.
 server/src/app.ts: Express app wiring cors, json, per-module routers under /api, and the final errorHandler.
+server/src/modules/announcements/announcements.service.ts: Announcement service: paginated list with member expiry filtering and pinned-first order, actor-aware get, expiry validation, transactional pin cap.
+server/src/modules/announcements/announcements.controller.ts: Announcement controllers parsing zod schemas and delegating to the service; list/get pass req.user, plus a setPinned handler.
+server/src/modules/announcements/announcements.schema.ts: Zod schemas/types for announcement create/update/list (with expiresAt) and the setPinned body.
+server/src/modules/announcements/announcements.router.ts: Announcement router: authenticate globally, admin-only create/update/pin/delete routes.
