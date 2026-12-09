@@ -1,4 +1,4 @@
-import { ApiResponse, Expense, PagedResponse } from '../types';
+import { ApiResponse, Expense, ExpenseDecision, ExpenseDecisionOutcome, PagedResponse } from '../types';
 import { apiClient } from './client';
 
 export async function fetchExpenses(projectId: string, page: number, filter?: string): Promise<PagedResponse<Expense>> {
