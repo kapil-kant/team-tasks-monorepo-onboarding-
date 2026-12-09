@@ -227,11 +227,35 @@ export interface Meeting {
   id: string;
   title: string;
   scheduledAt: string;
+  durationMinutes: number;
   notes: string | null;
   place: string | null;
   projectId: string;
   createdById: string;
   createdAt: string;
+}
+
+export type RsvpAnswer = 'YES' | 'NO' | 'MAYBE';
+
+export interface MeetingInvitation {
+  id: string;
+  meetingId: string;
+  userId: string;
+  answer: RsvpAnswer | null;
+  answeredAt: string | null;
+  createdAt: string;
+  user: { id: string; name: string; email: string };
+}
+
+export interface MeetingDetail extends Meeting {
+  invitations: MeetingInvitation[];
+  counts: { yes: number; no: number; maybe: number; noAnswer: number };
+}
+
+export interface MyMeetingInvitation {
+  id: string;
+  answer: RsvpAnswer | null;
+  meeting: Meeting;
 }
 
 export interface ChecklistItem {
