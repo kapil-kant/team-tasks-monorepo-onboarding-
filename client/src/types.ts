@@ -72,7 +72,7 @@ export interface Holiday {
   createdAt: string;
 }
 
-export type NotificationType = 'TASK_ASSIGNED' | 'COMMENT_ADDED';
+export type NotificationType = 'TASK_ASSIGNED' | 'COMMENT_ADDED' | 'MEETING_INVITED' | 'MEETING_UPDATED';
 
 export interface Notification {
   id: string;
@@ -87,6 +87,7 @@ export interface DashboardSummary {
   overdueTasks: number;
   myOpenTasks: number;
   projects: number;
+  myUpcomingMeetings: number;
 }
 
 // ---- generated modules ----
