@@ -1109,63 +1109,63 @@ Every row is one folder in `server/prisma/migrations/`. Never edit an old one; a
 
 | Folder | What |
 |---|---|
-| `20261201000000_init` | Projects and tasks |
-| `20261205000000_task_due_date` | Task due date |
-| `20261208000000_add_users_and_roles` | Users and the Role enum |
-| `20261209000000_add_task_assignee_and_comments` | Task assignee and comments |
-| `20261211000000_add_departments_and_designations` | Departments, designations, user links |
-| `20261212000000_add_holidays` | Holidays |
-| `20261213000000_add_notifications` | Notifications |
-| `20261214000000_add_categories` | Create the category table |
-| `20261215000000_add_tags` | Create the tag table |
-| `20261216000000_add_teams` | Create the team table |
-| `20261217000000_add_skills` | Create the skill table |
-| `20261218000000_add_locations` | Create the location table |
-| `20261219000000_add_vendors` | Create the vendor table |
-| `20261220000000_add_products` | Create the product table |
-| `20261221000000_add_announcements` | Create the announcement table |
-| `20261222000000_add_color_to_categories` | Add color to categories |
-| `20261223000000_add_faqs` | Create the FAQ table |
-| `20261224000000_add_milestones` | Create the milestone table |
-| `20261225000000_add_size_to_teams` | Add size to teams |
-| `20261226000000_add_risks` | Create the risk table |
-| `20261227000000_add_level_to_skills` | Add level to skills |
-| `20261228000000_add_documents` | Create the document table |
-| `20261229000000_add_country_to_locations` | Add country to locations |
-| `20261230000000_add_time_entries` | Create the time entry table |
-| `20261231000000_add_website_to_vendors` | Add website to vendors |
-| `20270101000000_add_sprints` | Create the sprint table |
-| `20270102000000_add_price_cents_to_products` | Add priceCents to products |
-| `20270103000000_add_meetings` | Create the meeting table |
-| `20270104000000_add_publish_at_to_announcements` | Add publishAt to announcements |
-| `20270105000000_add_checklist_items` | Create the checklist item table |
-| `20270106000000_add_position_to_faqs` | Add position to FAQs |
-| `20270107000000_add_expenses` | Create the expense table |
-| `20270108000000_add_active_to_teams` | Add active to teams |
-| `20270109000000_add_due_date_to_milestones` | Add dueDate to milestones |
-| `20270110000000_add_decisions` | Create the decision table |
-| `20270111000000_add_state_to_risks` | Add state to risks |
-| `20270112000000_add_releases` | Create the release table |
-| `20270113000000_add_capacity_to_locations` | Add capacity to locations |
-| `20270114000000_add_kind_to_documents` | Add kind to documents |
-| `20270115000000_add_status_to_vendors` | Add status to vendors |
-| `20270116000000_add_billable_to_time_entries` | Add billable to time entries |
-| `20270117000000_add_lifecycle_to_products` | Add lifecycle to products |
-| `20270118000000_add_status_to_sprints` | Add status to sprints |
-| `20270119000000_add_notes_to_meetings` | Add notes to meetings |
-| `20270120000000_add_published_to_faqs` | Add published to FAQs |
-| `20270121000000_add_done_to_checklist_items` | Add done to checklist items |
-| `20270122000000_add_description_to_milestones` | Add description to milestones |
-| `20270123000000_add_currency_to_expenses` | Add currency to expenses |
-| `20270124000000_add_mitigation_to_risks` | Add mitigation to risks |
-| `20270125000000_add_status_to_decisions` | Add status to decisions |
-| `20270126000000_add_status_to_releases` | Add status to releases |
-| `20270127000000_add_starts_on_and_ends_on_to_sprints` | Add startsOn, endsOn to sprints |
-| `20270128000000_add_place_to_meetings` | Add place to meetings |
-| `20270129000000_add_position_to_checklist_items` | Add position to checklist items |
-| `20270130000000_add_status_to_expenses` | Add status to expenses |
-| `20270131000000_add_decided_on_to_decisions` | Add decidedOn to decisions |
-| `20270201000000_add_released_on_to_releases` | Add releasedOn to releases |
+| `20260701093000_init` | Projects and tasks |
+| `20260703093700_task_due_date` | Task due date |
+| `20260705094400_add_users_and_roles` | Users and the Role enum |
+| `20260707095100_add_task_assignee_and_comments` | Task assignee and comments |
+| `20260709095800_add_departments_and_designations` | Departments, designations, user links |
+| `20260711093000_add_holidays` | Holidays |
+| `20260713093700_add_notifications` | Notifications |
+| `20260715094400_add_categories` | Create the category table |
+| `20260717095100_add_tags` | Create the tag table |
+| `20260719095800_add_teams` | Create the team table |
+| `20260721093000_add_skills` | Create the skill table |
+| `20260723093700_add_locations` | Create the location table |
+| `20260725094400_add_vendors` | Create the vendor table |
+| `20260727095100_add_products` | Create the product table |
+| `20260729095800_add_announcements` | Create the announcement table |
+| `20260731093000_add_color_to_categories` | Add color to categories |
+| `20260802093700_add_faqs` | Create the FAQ table |
+| `20260804094400_add_milestones` | Create the milestone table |
+| `20260806095100_add_size_to_teams` | Add size to teams |
+| `20260808095800_add_risks` | Create the risk table |
+| `20260810093000_add_level_to_skills` | Add level to skills |
+| `20260812093700_add_documents` | Create the document table |
+| `20260814094400_add_country_to_locations` | Add country to locations |
+| `20260816095100_add_time_entries` | Create the time entry table |
+| `20260818095800_add_website_to_vendors` | Add website to vendors |
+| `20260820093000_add_sprints` | Create the sprint table |
+| `20260822093700_add_price_cents_to_products` | Add priceCents to products |
+| `20260824094400_add_meetings` | Create the meeting table |
+| `20260826095100_add_publish_at_to_announcements` | Add publishAt to announcements |
+| `20260828095800_add_checklist_items` | Create the checklist item table |
+| `20260830093000_add_position_to_faqs` | Add position to FAQs |
+| `20260901093700_add_expenses` | Create the expense table |
+| `20260903094400_add_active_to_teams` | Add active to teams |
+| `20260905095100_add_due_date_to_milestones` | Add dueDate to milestones |
+| `20260907095800_add_decisions` | Create the decision table |
+| `20260909093000_add_state_to_risks` | Add state to risks |
+| `20260911093700_add_releases` | Create the release table |
+| `20260913094400_add_capacity_to_locations` | Add capacity to locations |
+| `20260915095100_add_kind_to_documents` | Add kind to documents |
+| `20260917095800_add_status_to_vendors` | Add status to vendors |
+| `20260919093000_add_billable_to_time_entries` | Add billable to time entries |
+| `20260921093700_add_lifecycle_to_products` | Add lifecycle to products |
+| `20260923094400_add_status_to_sprints` | Add status to sprints |
+| `20260925095100_add_notes_to_meetings` | Add notes to meetings |
+| `20260927095800_add_published_to_faqs` | Add published to FAQs |
+| `20260929093000_add_done_to_checklist_items` | Add done to checklist items |
+| `20261001093700_add_description_to_milestones` | Add description to milestones |
+| `20261003094400_add_currency_to_expenses` | Add currency to expenses |
+| `20261005095100_add_mitigation_to_risks` | Add mitigation to risks |
+| `20261007095800_add_status_to_decisions` | Add status to decisions |
+| `20261009093000_add_status_to_releases` | Add status to releases |
+| `20261011093700_add_starts_on_and_ends_on_to_sprints` | Add startsOn, endsOn to sprints |
+| `20261013094400_add_place_to_meetings` | Add place to meetings |
+| `20261015095100_add_position_to_checklist_items` | Add position to checklist items |
+| `20261017095800_add_status_to_expenses` | Add status to expenses |
+| `20261019093000_add_decided_on_to_decisions` | Add decidedOn to decisions |
+| `20261021093700_add_released_on_to_releases` | Add releasedOn to releases |
 
 ## 16. Environment variables
 
