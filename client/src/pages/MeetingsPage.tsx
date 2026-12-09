@@ -1,22 +1,39 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { createMeeting, deleteMeeting, fetchMeetings } from '../api/meetings';
+import {
+  createMeeting,
+  deleteMeeting,
+  fetchMeetingDetail,
+  fetchMeetings,
+  inviteAttendee,
+  removeAttendee,
+  setRsvp,
+} from '../api/meetings';
+import { fetchUserDirectory } from '../api/users';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { PageHeader } from '../components/common/PageHeader';
 import { Pagination } from '../components/common/Pagination';
 import { ResourceForm } from '../components/common/ResourceForm';
 import { useAuth } from '../hooks/useAuth';
-import { Meeting } from '../types';
+import { Meeting, MeetingDetail, RsvpAnswer, User } from '../types';
 import { errorMessage } from '../utils/errors';
 import { describeItem, FieldDef } from '../utils/formValues';
 
 const FIELDS: FieldDef[] = [
   { name: 'title', label: 'Title', kind: 'text', required: true, max: 200 },
   { name: 'scheduledAt', label: 'Scheduled at', kind: 'datetime', required: true },
+  { name: 'durationMinutes', label: 'Duration (minutes)', kind: 'number', required: true, min: 15, max: 480 },
   { name: 'notes', label: 'Notes', kind: 'textarea', max: 2000 },
   { name: 'place', label: 'Place', kind: 'text', max: 200 },
 ];
+
+const ANSWERS: RsvpAnswer[] = ['YES', 'NO', 'MAYBE'];
+
+// Past meetings are frozen: no invite, remove or RSVP controls.
+function hasStarted(meeting: Meeting): boolean {
+  return new Date(meeting.scheduledAt).getTime() + meeting.durationMinutes * 60_000 <= Date.now();
+}
 
 export function MeetingsPage() {
   const { projectId = '' } = useParams();
@@ -27,6 +44,10 @@ export function MeetingsPage() {
   const [total, setTotal] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [detail, setDetail] = useState<MeetingDetail | null>(null);
+  const [directory, setDirectory] = useState<User[]>([]);
+  const [inviteeId, setInviteeId] = useState('');
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     fetchMeetings(projectId, page)
@@ -37,6 +58,12 @@ export function MeetingsPage() {
       })
       .catch((err) => setError(errorMessage(err)));
   }, [projectId, page, reloadKey]);
+
+  useEffect(() => {
+    fetchUserDirectory()
+      .then((result) => setDirectory(result.data))
+      .catch((err) => setError(errorMessage(err)));
+  }, []);
 
   async function handleCreate(payload: Record<string, unknown>) {
     try {
@@ -59,6 +86,37 @@ export function MeetingsPage() {
       setError(errorMessage(err));
     }
   }
+
+  async function handleSelect(id: string) {
+    try {
+      setDetail(await fetchMeetingDetail(id));
+      setError(null);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
+  // The busy flag keeps one press to one request and reloads the detail afterwards.
+  async function runAttendeeAction(action: () => Promise<unknown>) {
+    if (busy) {
+      return;
+    }
+    setBusy(true);
+    try {
+      await action();
+      setError(null);
+      if (detail) {
+        setDetail(await fetchMeetingDetail(detail.id));
+      }
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const canModify = detail !== null && (user?.role === 'ADMIN' || detail.createdById === user?.id);
+  const myInvitation = detail?.invitations.find((invitation) => invitation.userId === user?.id);
 
   return (
     <div>
