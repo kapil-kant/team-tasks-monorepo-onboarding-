@@ -46,10 +46,30 @@ model Task {
   assigneeId String?
   assignee  User?      @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   comments  Comment[]
+  labels    TaskLabel[]
   createdAt DateTime   @default(now())
 
   @@index([projectId])
   @@index([assigneeId])
+}
+
+model Label {
+  id        String      @id @default(uuid())
+  name      String      @unique
+  colour    String
+  createdAt DateTime    @default(now())
+  tasks     TaskLabel[]
+}
+
+model TaskLabel {
+  taskId  String
+  task    Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  labelId String
+  label   Label  @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, labelId])
+  @@index([taskId])
+  @@index([labelId])
 }
 
 model Comment {

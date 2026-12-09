@@ -18,6 +18,7 @@ export const assignTaskSchema = z.object({
 export const listTasksQuerySchema = paginationQuerySchema.extend({
   status: z.nativeEnum(TaskStatus).optional(),
   assigneeId: z.string().uuid().optional(),
+  labelId: z.string().uuid().optional(),
 });
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
