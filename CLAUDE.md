@@ -1173,6 +1173,7 @@ Every row is one folder in `server/prisma/migrations/`. Never edit an old one; a
 | `20261017095800_add_status_to_expenses` | Add status to expenses |
 | `20261019093000_add_decided_on_to_decisions` | Add decidedOn to decisions |
 | `20261021093700_add_released_on_to_releases` | Add releasedOn to releases |
+| `20261023093000_add_pinned_and_expires_at_to_announcements` | Add pinned and expiresAt to announcements |
 
 ## 16. Environment variables
 
