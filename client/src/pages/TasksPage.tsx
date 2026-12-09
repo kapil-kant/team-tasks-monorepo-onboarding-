@@ -97,6 +97,59 @@ export function TasksPage() {
     }
   }
 
+  async function handleCreateLabel(event: FormEvent) {
+    event.preventDefault();
+    try {
+      const label = await createLabel(labelName, labelColour);
+      setLabels((current) => [...current, label]);
+      setLabelName('');
+      setLabelColour('#888888');
+      setError(null);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
+  async function handleDeleteLabel(labelId: string) {
+    try {
+      await deleteLabel(labelId);
+      setLabels((current) => current.filter((label) => label.id !== labelId));
+      setTasks((current) =>
+        current.map((task) => ({ ...task, labels: task.labels.filter((label) => label.id !== labelId) })),
+      );
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
+  async function handleAddLabel(taskId: string, labelId: string) {
+    try {
+      const label = await addLabelToTask(taskId, labelId);
+      setTasks((current) =>
+        current.map((task) =>
+          task.id === taskId && !task.labels.some((existing) => existing.id === label.id)
+            ? { ...task, labels: [...task.labels, label] }
+            : task,
+        ),
+      );
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
+  async function handleRemoveLabel(taskId: string, labelId: string) {
+    try {
+      await removeLabelFromTask(taskId, labelId);
+      setTasks((current) =>
+        current.map((task) =>
+          task.id === taskId ? { ...task, labels: task.labels.filter((label) => label.id !== labelId) } : task,
+        ),
+      );
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
   return (
     <div>
       <h1>{project?.name ?? 'Project'}</h1>
@@ -105,6 +158,18 @@ export function TasksPage() {
         <input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
         <button type="submit">Add</button>
       </form>
+      {isAdmin && (
+        <form onSubmit={handleCreateLabel}>
+          <input value={labelName} onChange={(event) => setLabelName(event.target.value)} placeholder="Label name" />
+          <input type="color" value={labelColour} onChange={(event) => setLabelColour(event.target.value)} />
+          <button type="submit">Add label</button>
+          {labels.map((label) => (
+            <span key={label.id}>
+              {label.name} <button type="button" onClick={() => handleDeleteLabel(label.id)}>Delete</button>
+            </span>
+          ))}
+        </form>
+      )}
       <label>
         Status{' '}
         <select
@@ -122,6 +187,23 @@ export function TasksPage() {
           ))}
         </select>
       </label>
+      <label>
+        Label{' '}
+        <select
+          value={labelFilter}
+          onChange={(event) => {
+            setLabelFilter(event.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All</option>
+          {labels.map((label) => (
+            <option key={label.id} value={label.id}>
+              {label.name}
+            </option>
+          ))}
+        </select>
+      </label>
       <ErrorMessage message={error} />
       <ul>
         {tasks.map((task) => (
@@ -129,10 +211,13 @@ export function TasksPage() {
             key={task.id}
             task={task}
             users={users}
+            labels={labels}
             canAssign={isAdmin}
             onStatusChange={handleStatusChange}
             onAssign={handleAssign}
             onOpenComments={setOpenTaskId}
+            onAddLabel={handleAddLabel}
+            onRemoveLabel={handleRemoveLabel}
           />
         ))}
       </ul>
