@@ -68,7 +68,7 @@ export async function updateAnnouncement(id: string, input: UpdateAnnouncementIn
 }
 
 export async function setAnnouncementPinned(id: string, input: SetPinnedAnnouncementInput): Promise<Announcement> {
-  // The cap check and the write share one transaction so two concurrent pins cannot both pass the check.
+  // Serializable isolation makes the cap check and the write atomic, so two concurrent pins cannot both pass it.
   return prisma.$transaction(async (tx) => {
     const item = await tx.announcement.findUnique({ where: { id } });
     if (!item) {
@@ -84,7 +84,7 @@ export async function setAnnouncementPinned(id: string, input: SetPinnedAnnounce
       }
     }
     return tx.announcement.update({ where: { id }, data: { pinned: input.pinned } });
-  });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 }
 
 export async function deleteAnnouncement(id: string): Promise<void> {
