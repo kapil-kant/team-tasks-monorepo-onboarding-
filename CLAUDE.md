@@ -713,15 +713,15 @@ Short work cycles.
 
 ### 12.15 Meetings
 
-Project meetings and their notes.
+Project meetings, their duration, and the invitations with their RSVP answers.
 
 | Item | Value |
 |---|---|
 | Folder | `server/src/modules/meetings/` |
-| Model | `Meeting` (`server/prisma/schema.prisma`) |
-| Scope | belongs to one project (`projectId`, `createdById`) |
-| Write access | create: any signed-in user; change/delete: creator or admin |
-| Client page | `client/src/pages/MeetingsPage.tsx` |
+| Model | `Meeting`, `MeetingInvitation` (`server/prisma/schema.prisma`) |
+| Scope | belongs to one project (`projectId`, `createdById`); invitations belong to a meeting and a user |
+| Write access | create: any signed-in user; change/delete/invite/remove: creator or admin; RSVP: the invited user |
+| Client page | `client/src/pages/MeetingsPage.tsx`, `client/src/pages/MyMeetingsPage.tsx` |
 | Help article | `docs/knowledge-base/meetings.md` |
 
 **Fields**
@@ -730,8 +730,16 @@ Project meetings and their notes.
 |---|---|---|
 | `title` | string | required; max 200 characters |
 | `scheduledAt` | datetime | required |
+| `durationMinutes` | int | optional; 15 to 480, default 60 |
 | `notes` | text | optional; max 2000 characters; added later (see section 15) |
 | `place` | string | optional; max 200 characters; added later (see section 15) |
+
+**Invitation fields**
+
+| Field | Type | Rule |
+|---|---|---|
+| `answer` | enum | optional; one of YES, NO, MAYBE (`RsvpAnswer`); null means no answer yet |
+| `answeredAt` | datetime | optional; set whenever the answer changes |
 
 **Endpoints**
 
@@ -739,9 +747,13 @@ Project meetings and their notes.
 |---|---|---|---|
 | GET | `/api/projects/:projectId/meetings` | Any user | List for one project, paginated |
 | POST | `/api/projects/:projectId/meetings` | Any user | Create; `createdById` is the caller |
-| GET | `/api/meetings/:id` | Any user | One meeting |
-| PATCH | `/api/meetings/:id` | Creator or admin | Change some fields |
-| DELETE | `/api/meetings/:id` | Creator or admin | Delete |
+| GET | `/api/meetings/mine` | Any user | List my invitations across all projects, newest meeting first, paginated |
+| GET | `/api/meetings/:id` | Any user | One meeting with its invitations, users and answer counts |
+| PATCH | `/api/meetings/:id` | Creator or admin | Change some fields; notifies invitees when the time or place changes |
+| DELETE | `/api/meetings/:id` | Creator or admin | Delete; invitations go with `onDelete: Cascade` |
+| POST | `/api/meetings/:id/invitations` | Creator or admin | Invite a user (`userId`); notifies the invitee |
+| DELETE | `/api/meetings/:id/invitations/:userId` | Creator or admin | Remove an invited user |
+| PUT | `/api/meetings/:id/rsvp` | Invited user | Answer YES, NO or MAYBE (`answer`) |
 
 **Rules**
 
@@ -750,11 +762,20 @@ Project meetings and their notes.
 - The service calls `getProject(projectId)` first, so an unknown project gives 404.
 - `createdById` always comes from `req.user`, never from the request body.
 - Deleting a project deletes its meetings (`onDelete: Cascade`).
+- A meeting is past once it ended (`scheduledAt` + `durationMinutes`); a past meeting cannot be changed, deleted, or have its invitations or answers changed (`AppError.badRequest`).
+- A user can answer only until the meeting starts; answering later gives `AppError.badRequest`.
+- A user cannot be invited to two overlapping meetings (`AppError.conflict`). Overlap is half-open: touching meetings do not overlap. The check uses `$queryRaw` because Prisma cannot express the end-time arithmetic.
+- The same user cannot be invited twice: the service checks first and throws `AppError.conflict`; the `(meetingId, userId)` unique index is the backstop.
+- A meeting has at most 100 invited users (`MEETING_MAX_INVITEES`); the detail response returns all invitations without paging.
+- Inviting and a meeting time/place change call `createNotification()`; the actor is never notified.
 
 **Screen**
 
 - `MeetingsPage` shows the list, a form built from `FIELDS` (`ResourceForm`), pagination and an empty state.
+- **Details** loads one meeting and shows the invitees, their answers and the Yes/No/Maybe/no-answer counts, plus the invite, remove and RSVP controls; invite and remove show for the creator and for admins, RSVP for the invited user.
+- `MyMeetingsPage` lists my invitations across projects (newest first) with pagination, and the Yes/No/Maybe buttons.
 - Delete shows for the creator and for admins.
+- Invite, remove and RSVP controls are hidden for past meetings, and the buttons are disabled while a request is in flight.
 - Errors from the API show through `<ErrorMessage>`; the form keeps what the user typed when a save fails.
 
 ### 12.16 ChecklistItems
@@ -952,6 +973,7 @@ Versions shipped from a project.
 | POST | `/api/auth/login` | Public |
 | GET | `/api/auth/me` | Signed in |
 | GET | `/api/users` | Admin |
+| GET | `/api/users/directory` | Signed in |
 | PATCH | `/api/users/:userId/organization` | Admin |
 | GET | `/api/projects` | Signed in |
 | GET | `/api/projects/:id` | Signed in |
@@ -1050,9 +1072,13 @@ Versions shipped from a project.
 | DELETE | `/api/sprints/:id` | Creator or admin |
 | GET | `/api/projects/:projectId/meetings` | Any user |
 | POST | `/api/projects/:projectId/meetings` | Any user |
+| GET | `/api/meetings/mine` | Any user |
 | GET | `/api/meetings/:id` | Any user |
 | PATCH | `/api/meetings/:id` | Creator or admin |
 | DELETE | `/api/meetings/:id` | Creator or admin |
+| POST | `/api/meetings/:id/invitations` | Creator or admin |
+| DELETE | `/api/meetings/:id/invitations/:userId` | Creator or admin |
+| PUT | `/api/meetings/:id/rsvp` | Invited user |
 | GET | `/api/projects/:projectId/checklist-items` | Any user |
 | POST | `/api/projects/:projectId/checklist-items` | Any user |
 | GET | `/api/checklist-items/:id` | Any user |
@@ -1098,6 +1124,8 @@ Versions shipped from a project.
 | TimeEntries (per project) | Any user | Any user | Creator or admin | Creator or admin |
 | Sprints (per project) | Any user | Any user | Creator or admin | Creator or admin |
 | Meetings (per project) | Any user | Any user | Creator or admin | Creator or admin |
+| Meeting invitations (per meeting) | Any user | Creator or admin | Creator or admin | Creator or admin |
+| Meeting RSVP | Invited user | — | Invited user (until the meeting starts) | — |
 | ChecklistItems (per project) | Any user | Any user | Creator or admin | Creator or admin |
 | Expenses (per project) | Any user | Any user | Creator or admin | Creator or admin |
 | Decisions (per project) | Any user | Any user | Creator or admin | Creator or admin |
@@ -1166,6 +1194,7 @@ Every row is one folder in `server/prisma/migrations/`. Never edit an old one; a
 | `20261017095800_add_status_to_expenses` | Add status to expenses |
 | `20261019093000_add_decided_on_to_decisions` | Add decidedOn to decisions |
 | `20261021093700_add_released_on_to_releases` | Add releasedOn to releases |
+| `20261023093000_add_meeting_invitations` | Meeting invitations and RSVP, durationMinutes, meeting notification types |
 
 ## 16. Environment variables
 
@@ -1277,8 +1306,14 @@ Before asking for a review, click through each changed feature once.
 
 **Meetings**
 - [ ] Add one meeting with only the required fields; add one with every field.
-- [ ] Try a value over its limit; the form or the API shows a clear error.
+- [ ] Try a duration under 15 or over 480; the form or the API shows a clear error.
 - [ ] Sign in as a member and check you cannot delete someone else's entry (403).
+- [ ] Invite a user, then invite the same user again; the second shows the conflict message.
+- [ ] Invite a user who already has an overlapping meeting; the invite shows a clear error.
+- [ ] Answer Yes/No/Maybe and check the counts and the dashboard number change.
+- [ ] Try to answer or change a meeting that already started; a clear error shows.
+- [ ] Change the meeting time; every invited user gets a notification.
+- [ ] Delete the meeting and check its invitations and answers are gone.
 
 **ChecklistItems**
 - [ ] Add one checklist item with only the required fields; add one with every field.

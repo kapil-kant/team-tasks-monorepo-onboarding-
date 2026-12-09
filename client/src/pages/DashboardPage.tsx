@@ -28,6 +28,7 @@ export function DashboardPage() {
         <li>Done: {summary.tasksByStatus.DONE}</li>
         <li>Overdue: {summary.overdueTasks}</li>
         <li>My open tasks: {summary.myOpenTasks}</li>
+        <li>My meetings in the next 7 days: {summary.myUpcomingMeetings}</li>
       </ul>
     </div>
   );

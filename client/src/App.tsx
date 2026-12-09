@@ -24,6 +24,7 @@ import { ProjectDocumentsPage } from './pages/ProjectDocumentsPage';
 import { TimeEntriesPage } from './pages/TimeEntriesPage';
 import { SprintsPage } from './pages/SprintsPage';
 import { MeetingsPage } from './pages/MeetingsPage';
+import { MyMeetingsPage } from './pages/MyMeetingsPage';
 import { ChecklistItemsPage } from './pages/ChecklistItemsPage';
 import { ExpensesPage } from './pages/ExpensesPage';
 import { DecisionsPage } from './pages/DecisionsPage';
@@ -45,6 +46,7 @@ export function App() {
                 <Route path="/projects/:projectId" element={<TasksPage />} />
                 <Route path="/holidays" element={<HolidaysPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
+                <Route path="/meetings" element={<MyMeetingsPage />} />
                 <Route path="/departments" element={<DepartmentsPage />} />
                 <Route path="/designations" element={<DesignationsPage />} />
                 <Route path="/categories" element={<CategoriesPage />} />

@@ -9,6 +9,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Projects', path: '/projects', adminOnly: false },
   { label: 'Holidays', path: '/holidays', adminOnly: false },
   { label: 'Notifications', path: '/notifications', adminOnly: false },
+  { label: 'My meetings', path: '/meetings', adminOnly: false },
   { label: 'Departments', path: '/departments', adminOnly: true },
   { label: 'Designations', path: '/designations', adminOnly: true },
   { label: 'Categories', path: '/categories', adminOnly: false },

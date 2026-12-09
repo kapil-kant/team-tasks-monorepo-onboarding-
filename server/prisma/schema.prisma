@@ -15,6 +15,14 @@ enum Role {
 enum NotificationType {
   TASK_ASSIGNED
   COMMENT_ADDED
+  MEETING_INVITED
+  MEETING_UPDATED
+}
+
+enum RsvpAnswer {
+  YES
+  NO
+  MAYBE
 }
 
 enum TaskStatus {
@@ -46,6 +54,7 @@ model User {
   timeEntriesCreated TimeEntry[] @relation("TimeEntryCreatedBy")
   sprintsCreated Sprint[] @relation("SprintCreatedBy")
   meetingsCreated Meeting[] @relation("MeetingCreatedBy")
+  meetingInvitations MeetingInvitation[] @relation("MeetingInvitationUser")
   checklistItemsCreated ChecklistItem[] @relation("ChecklistItemCreatedBy")
   expensesCreated Expense[] @relation("ExpenseCreatedBy")
   decisionsCreated Decision[] @relation("DecisionCreatedBy")
@@ -346,6 +355,7 @@ model Meeting {
   id String @id @default(uuid())
   title String
   scheduledAt DateTime
+  durationMinutes Int @default(60)
   notes String?
   place String?
   projectId String
@@ -353,8 +363,23 @@ model Meeting {
   createdById String
   createdBy User @relation("MeetingCreatedBy", fields: [createdById], references: [id])
   createdAt DateTime @default(now())
+  invitations MeetingInvitation[]
 
   @@index([projectId])
+}
+
+model MeetingInvitation {
+  id String @id @default(uuid())
+  meetingId String
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation("MeetingInvitationUser", fields: [userId], references: [id], onDelete: Cascade)
+  answer RsvpAnswer?
+  answeredAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@unique([meetingId, userId])
+  @@index([userId])
 }
 
 model ChecklistItem {
