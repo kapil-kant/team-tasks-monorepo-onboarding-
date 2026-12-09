@@ -16,6 +16,11 @@ export async function updateAnnouncement(id: string, payload: Record<string, unk
   return response.data.data;
 }
 
+export async function setAnnouncementPinned(id: string, pinned: boolean): Promise<Announcement> {
+  const response = await apiClient.patch<ApiResponse<Announcement>>(`/announcements/${id}/pin`, { pinned });
+  return response.data.data;
+}
+
 export async function deleteAnnouncement(id: string): Promise<void> {
   await apiClient.delete(`/announcements/${id}`);
 }

@@ -155,6 +155,8 @@ export interface Announcement {
   body: string;
   status: string;
   publishAt: string | null;
+  expiresAt: string | null;
+  pinned: boolean;
   createdAt: string;
 }
 

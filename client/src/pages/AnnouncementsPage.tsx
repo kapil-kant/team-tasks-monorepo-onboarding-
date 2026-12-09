@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createAnnouncement, deleteAnnouncement, fetchAnnouncements } from '../api/announcements';
+import { createAnnouncement, deleteAnnouncement, fetchAnnouncements, setAnnouncementPinned } from '../api/announcements';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { PageHeader } from '../components/common/PageHeader';
