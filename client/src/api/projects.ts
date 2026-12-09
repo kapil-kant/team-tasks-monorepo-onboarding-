@@ -1,0 +1,17 @@
+import { ApiResponse, Project } from '../types';
+import { apiClient } from './client';
+
+export async function fetchProjects(): Promise<Project[]> {
+  const response = await apiClient.get<ApiResponse<Project[]>>('/projects');
+  return response.data.data;
+}
+
+export async function fetchProject(id: string): Promise<Project> {
+  const response = await apiClient.get<ApiResponse<Project>>(`/projects/${id}`);
+  return response.data.data;
+}
+
+export async function createProject(name: string): Promise<Project> {
+  const response = await apiClient.post<ApiResponse<Project>>('/projects', { name });
+  return response.data.data;
+}
