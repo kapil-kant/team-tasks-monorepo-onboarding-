@@ -5,6 +5,8 @@ export interface TaskFilters {
   page: number;
   status?: TaskStatus;
   assigneeId?: string;
+  sprintId?: string;
+  backlog?: boolean;
 }
 
 export async function fetchTasks(projectId: string, filters: TaskFilters): Promise<PagedResponse<Task>> {

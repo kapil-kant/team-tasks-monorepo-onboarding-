@@ -28,6 +28,7 @@ export interface Task {
   dueDate: string | null;
   projectId: string;
   assigneeId: string | null;
+  sprintId: string | null;
   createdAt: string;
 }
 
@@ -72,7 +73,7 @@ export interface Holiday {
   createdAt: string;
 }
 
-export type NotificationType = 'TASK_ASSIGNED' | 'COMMENT_ADDED';
+export type NotificationType = 'TASK_ASSIGNED' | 'COMMENT_ADDED' | 'TASK_ADDED_TO_SPRINT';
 
 export interface Notification {
   id: string;
@@ -220,6 +221,11 @@ export interface Sprint {
   projectId: string;
   createdById: string;
   createdAt: string;
+}
+
+export interface SprintProgress {
+  done: number;
+  total: number;
 }
 
 export interface Meeting {
