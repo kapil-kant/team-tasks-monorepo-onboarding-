@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchProject } from '../api/projects';
+import { addLabelToTask, createLabel, deleteLabel, fetchLabels, removeLabelFromTask } from '../api/labels';
 import { assignTask, createTask, fetchTasks, updateTaskStatus } from '../api/tasks';
 import { fetchUsers } from '../api/users';
 import { CommentList } from '../components/CommentList';
@@ -8,7 +9,7 @@ import { ErrorMessage } from '../components/common/ErrorMessage';
 import { Pagination } from '../components/common/Pagination';
 import { TASK_STATUS_OPTIONS, TaskRow } from '../components/TaskRow';
 import { useAuth } from '../hooks/useAuth';
-import { Project, Task, TaskStatus, User } from '../types';
+import { Label, Project, Task, TaskStatus, User } from '../types';
 import { errorMessage } from '../utils/errors';
 
 export function TasksPage() {
@@ -18,12 +19,16 @@ export function TasksPage() {
   const [project, setProject] = useState<Project | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [labels, setLabels] = useState<Label[]>([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [total, setTotal] = useState(0);
   const [statusFilter, setStatusFilter] = useState<TaskStatus | ''>('');
+  const [labelFilter, setLabelFilter] = useState('');
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState('');
+  const [labelName, setLabelName] = useState('');
+  const [labelColour, setLabelColour] = useState('#888888');
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,14 +48,20 @@ export function TasksPage() {
   }, [isAdmin]);
 
   useEffect(() => {
-    fetchTasks(projectId, { page, status: statusFilter || undefined })
+    fetchLabels()
+      .then((result) => setLabels(result.data))
+      .catch((err) => setError(errorMessage(err)));
+  }, []);
+
+  useEffect(() => {
+    fetchTasks(projectId, { page, status: statusFilter || undefined, labelId: labelFilter || undefined })
       .then((result) => {
         setTasks(result.data);
         setPageSize(result.pageSize);
         setTotal(result.total);
       })
       .catch((err) => setError(errorMessage(err)));
-  }, [projectId, page, statusFilter]);
+  }, [projectId, page, statusFilter, labelFilter]);
 
   function replaceTask(updated: Task) {
     setTasks((current) => current.map((task) => (task.id === updated.id ? updated : task)));

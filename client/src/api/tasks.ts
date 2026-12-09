@@ -5,6 +5,7 @@ export interface TaskFilters {
   page: number;
   status?: TaskStatus;
   assigneeId?: string;
+  labelId?: string;
 }
 
 export async function fetchTasks(projectId: string, filters: TaskFilters): Promise<PagedResponse<Task>> {
