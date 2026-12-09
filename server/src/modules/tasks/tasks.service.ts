@@ -1,7 +1,8 @@
-import { Prisma, Task } from '@prisma/client';
+import { NotificationType, Prisma, Task } from '@prisma/client';
 import { AppError } from '../../common/errors/AppError';
 import { paginate, PaginatedResult } from '../../common/pagination';
 import { prisma } from '../../lib/prisma';
+import { createNotification } from '../notifications/notifications.service';
 import { getProject } from '../projects/projects.service';
 import { AssignTaskInput, CreateTaskInput, ListTasksQuery, UpdateTaskStatusInput } from './tasks.schema';
 
@@ -34,12 +35,16 @@ export async function updateTaskStatus(taskId: string, input: UpdateTaskStatusIn
 }
 
 export async function assignTask(taskId: string, input: AssignTaskInput): Promise<Task> {
-  await getTask(taskId);
+  const existing = await getTask(taskId);
   if (input.assigneeId) {
     const assignee = await prisma.user.findUnique({ where: { id: input.assigneeId } });
     if (!assignee) {
       throw AppError.notFound('User');
     }
   }
-  return prisma.task.update({ where: { id: taskId }, data: { assigneeId: input.assigneeId } });
+  const task = await prisma.task.update({ where: { id: taskId }, data: { assigneeId: input.assigneeId } });
+  if (input.assigneeId && input.assigneeId !== existing.assigneeId) {
+    await createNotification(input.assigneeId, NotificationType.TASK_ASSIGNED, `You were assigned to "${existing.title}"`);
+  }
+  return task;
 }

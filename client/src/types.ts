@@ -6,6 +6,8 @@ export interface User {
   email: string;
   name: string;
   role: Role;
+  departmentId: string | null;
+  designationId: string | null;
 }
 
 export interface AuthResult {
@@ -48,4 +50,41 @@ export interface PagedResponse<T> {
   page: number;
   pageSize: number;
   total: number;
+}
+
+export interface Department {
+  id: string;
+  name: string;
+  createdAt: string;
+}
+
+export interface Designation {
+  id: string;
+  name: string;
+  level: number;
+  createdAt: string;
+}
+
+export interface Holiday {
+  id: string;
+  name: string;
+  date: string;
+  createdAt: string;
+}
+
+export type NotificationType = 'TASK_ASSIGNED' | 'COMMENT_ADDED';
+
+export interface Notification {
+  id: string;
+  type: NotificationType;
+  message: string;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface DashboardSummary {
+  tasksByStatus: Record<TaskStatus, number>;
+  overdueTasks: number;
+  myOpenTasks: number;
+  projects: number;
 }

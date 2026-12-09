@@ -5,7 +5,7 @@ import { checkPassword, hashPassword } from '../../lib/password';
 import { prisma } from '../../lib/prisma';
 import { LoginInput, RegisterInput } from './auth.schema';
 
-export type PublicUser = Pick<User, 'id' | 'email' | 'name' | 'role'>;
+export type PublicUser = Pick<User, 'id' | 'email' | 'name' | 'role' | 'departmentId' | 'designationId'>;
 
 export interface AuthResult {
   token: string;
@@ -13,7 +13,7 @@ export interface AuthResult {
 }
 
 function toPublicUser(user: User): PublicUser {
-  return { id: user.id, email: user.email, name: user.name, role: user.role };
+  return { id: user.id, email: user.email, name: user.name, role: user.role, departmentId: user.departmentId, designationId: user.designationId };
 }
 
 function toAuthResult(user: User): AuthResult {

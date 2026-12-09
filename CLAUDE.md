@@ -35,3 +35,37 @@ Monorepo with `client/` (React+Vite) and `server/` (Express+Prisma) packages at 
 - Pages that need a login are children of `ProtectedRoute`; read the user with `useAuth()`.
 - Show API errors with `<ErrorMessage>` and `errorMessage(err)`. Lists use `<Pagination>`.
 - Lint runs with `--max-warnings 0`: list every `useEffect` dependency.
+
+## 6. Notifications
+- Create a notification only from a **service**, with `createNotification(userId, type, message)` from `server/src/modules/notifications/notifications.service.ts`. Never from a controller or router.
+- Never notify the person who caused the event (an author is not notified about their own comment).
+- Add the new value to the `NotificationType` enum and write a migration for it.
+- Reading or changing a notification always filters by `req.user.userId`; a foreign id must look like "not found".
+- New user-facing events must be listed in `docs/knowledge-base/notifications.md`.
+
+## 7. Dates and times
+- A calendar day with no time (holiday, birthday) is `DateTime @db.Date` and is compared in UTC. A moment in time is a plain `DateTime`.
+- Year filters use a half-open range: `gte` 1 January, `lt` 1 January of the next year.
+- The client shows dates with `toLocaleDateString()`; it never builds a date by hand.
+
+## 8. Reference data (departments, designations, holidays)
+- Names are unique; the service checks first and throws `AppError.conflict`, and the unique index is the backstop.
+- Reads are open to every signed-in user; create, rename and delete need `requireRole(Role.ADMIN)`.
+- Deleting reference data never deletes people: the foreign key is `onDelete: SetNull`.
+- Lists are ordered (names A–Z, designations by level then name, holidays by date).
+
+## 9. Health and dashboard
+- `GET /api/health` is the only route without `authenticate`. Do not add data to it.
+- Dashboard numbers come from one `Promise.all` of `count` / `groupBy` queries in `dashboard.service.ts`; never load rows to count them in memory.
+
+## 10. Admin screens (client)
+- Screens only admins may use are added to the menu inside `isAdmin`, and the server route also has `requireRole`. The menu check is a convenience, not security.
+- A form that creates something shows the API error with `<ErrorMessage>` and keeps what the user typed.
+- Delete buttons remove the item from local state after the API call succeeds.
+
+## 11. Definition of done
+1. Server: schema + hand-written migration (if the schema changed), zod schema, router → controller → service.
+2. Client: `types.ts`, an `api/` file, the page or component, the menu entry.
+3. `docs/knowledge-base/`: the article and its row in the README table.
+4. `npx tsc --noEmit` passes in `server/` and `client/`; `npm run lint` in `client/` has no warnings.
+5. Nothing in the change that the issue did not ask for.

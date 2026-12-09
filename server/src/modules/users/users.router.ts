@@ -8,3 +8,4 @@ export const usersRouter = Router();
 
 usersRouter.use(authenticate);
 usersRouter.get('/', requireRole(Role.ADMIN), asyncHandler(usersController.list));
+usersRouter.patch('/:userId/organization', requireRole(Role.ADMIN), asyncHandler(usersController.updateOrganization));
