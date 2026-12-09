@@ -46,6 +46,7 @@ export function App() {
                 <Route path="/projects/:projectId" element={<TasksPage />} />
                 <Route path="/holidays" element={<HolidaysPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
+                <Route path="/approvals" element={<ApprovalsPage />} />
                 <Route path="/departments" element={<DepartmentsPage />} />
                 <Route path="/designations" element={<DesignationsPage />} />
                 <Route path="/categories" element={<CategoriesPage />} />

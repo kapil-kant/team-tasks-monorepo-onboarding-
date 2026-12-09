@@ -7,7 +7,6 @@ export const createExpenseSchema = z.object({
   description: z.string().trim().min(1, 'Description is required').max(300),
   amountCents: z.number().int().min(1).max(1000000000),
   currency: z.string().trim().max(3).optional(),
-  status: z.nativeEnum(ExpenseStatus).optional(),
 });
 
 export const updateExpenseSchema = createExpenseSchema.partial();
