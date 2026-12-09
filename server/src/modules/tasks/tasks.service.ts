@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Label, Prisma } from '@prisma/client';
 import { AppError } from '../../common/errors/AppError';
 import { paginate, PaginatedResult } from '../../common/pagination';
 import { prisma } from '../../lib/prisma';
@@ -7,18 +7,11 @@ import { AssignTaskInput, CreateTaskInput, ListTasksQuery, UpdateTaskStatusInput
 
 const TASK_LABELS_INCLUDE = { labels: { include: { label: true } } } as const;
 
-export type TaskWithLabels = Prisma.TaskGetPayload<{ include: typeof TASK_LABELS_INCLUDE }>;
+export type TaskWithLabels = Prisma.TaskGetPayload<{
+  include: { labels: { include: { label: true } } };
+}>;
 
-export interface PublicTask {
-  id: string;
-  title: string;
-  status: string;
-  dueDate: Date | null;
-  projectId: string;
-  assigneeId: string | null;
-  createdAt: Date;
-  labels: { id: string; name: string; colour: string; createdAt: Date }[];
-}
+export type PublicTask = Omit<TaskWithLabels, 'labels'> & { labels: Label[] };
 
 // The join rows carry taskId/labelId the client does not read, so flatten them to the label itself.
 function toTaskWithLabels(task: TaskWithLabels): PublicTask {
