@@ -17,6 +17,16 @@ export const listSprintsQuerySchema = paginationQuerySchema.extend({
   status: z.nativeEnum(SprintStatus).optional(),
 });
 
+export const completeSprintSchema = z.object({
+  moveToSprintId: z.string().uuid().nullable().optional(),
+});
+
+export const listSprintTasksQuerySchema = paginationQuerySchema.extend({
+  status: z.nativeEnum(TaskStatus).optional(),
+});
+
 export type CreateSprintInput = z.infer<typeof createSprintSchema>;
 export type UpdateSprintInput = z.infer<typeof updateSprintSchema>;
 export type ListSprintsQuery = z.infer<typeof listSprintsQuerySchema>;
+export type CompleteSprintInput = z.infer<typeof completeSprintSchema>;
+export type ListSprintTasksQuery = z.infer<typeof listSprintTasksQuerySchema>;

@@ -1,7 +1,13 @@
 import { Response } from 'express';
 import { sendOk, sendPage } from '../../common/http/response';
 import { AuthenticatedRequest } from '../../common/types';
-import { assignTaskSchema, createTaskSchema, listTasksQuerySchema, updateTaskStatusSchema } from './tasks.schema';
+import {
+  assignTaskSchema,
+  createTaskSchema,
+  listTasksQuerySchema,
+  moveTaskToSprintSchema,
+  updateTaskStatusSchema,
+} from './tasks.schema';
 import * as tasksService from './tasks.service';
 
 export async function list(req: AuthenticatedRequest, res: Response): Promise<void> {
@@ -22,4 +28,9 @@ export async function updateStatus(req: AuthenticatedRequest, res: Response): Pr
 export async function assign(req: AuthenticatedRequest, res: Response): Promise<void> {
   const input = assignTaskSchema.parse(req.body);
   sendOk(res, await tasksService.assignTask(req.params.taskId, input));
+}
+
+export async function moveToSprint(req: AuthenticatedRequest, res: Response): Promise<void> {
+  const input = moveTaskToSprintSchema.parse(req.body);
+  sendOk(res, await tasksService.moveTaskToSprint(req.params.taskId, input));
 }
