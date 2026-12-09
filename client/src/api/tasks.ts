@@ -28,3 +28,8 @@ export async function assignTask(taskId: string, assigneeId: string | null): Pro
   const response = await apiClient.patch<ApiResponse<Task>>(`/tasks/${taskId}/assignee`, { assigneeId });
   return response.data.data;
 }
+
+export async function moveTaskToSprint(taskId: string, sprintId: string | null): Promise<Task> {
+  const response = await apiClient.patch<ApiResponse<Task>>(`/tasks/${taskId}/sprint`, { sprintId });
+  return response.data.data;
+}

@@ -1,4 +1,4 @@
-import { Task, TaskStatus, User } from '../types';
+import { Sprint, Task, TaskStatus, User } from '../types';
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
   TODO: 'To do',
@@ -15,9 +15,20 @@ interface TaskRowProps {
   onStatusChange: (taskId: string, status: TaskStatus) => void;
   onAssign: (taskId: string, assigneeId: string | null) => void;
   onOpenComments: (taskId: string) => void;
+  sprintOptions?: Sprint[];
+  onSprintChange?: (taskId: string, sprintId: string | null) => void;
 }
 
-export function TaskRow({ task, users, canAssign, onStatusChange, onAssign, onOpenComments }: TaskRowProps) {
+export function TaskRow({
+  task,
+  users,
+  canAssign,
+  onStatusChange,
+  onAssign,
+  onOpenComments,
+  sprintOptions,
+  onSprintChange,
+}: TaskRowProps) {
   const assignee = users.find((user) => user.id === task.assigneeId);
   return (
     <li>
@@ -30,6 +41,19 @@ export function TaskRow({ task, users, canAssign, onStatusChange, onAssign, onOp
           </option>
         ))}
       </select>
+      {onSprintChange && sprintOptions && (
+        <select
+          value={task.sprintId ?? ''}
+          onChange={(event) => onSprintChange(task.id, event.target.value || null)}
+        >
+          <option value="">Backlog</option>
+          {sprintOptions.map((sprint) => (
+            <option key={sprint.id} value={sprint.id}>
+              {sprint.name}
+            </option>
+          ))}
+        </select>
+      )}
       {canAssign ? (
         <select value={task.assigneeId ?? ''} onChange={(event) => onAssign(task.id, event.target.value || null)}>
           <option value="">Unassigned</option>
