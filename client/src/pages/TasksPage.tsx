@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchProject } from '../api/projects';
-import { assignTask, createTask, fetchTasks, updateTaskStatus } from '../api/tasks';
+import { assignTask, createTask, fetchTasks, followTask, unfollowTask, updateTaskStatus } from '../api/tasks';
 import { fetchUsers } from '../api/users';
 import { CommentList } from '../components/CommentList';
 import { ErrorMessage } from '../components/common/ErrorMessage';
@@ -53,14 +53,20 @@ export function TasksPage() {
   }, [projectId, page, statusFilter]);
 
   function replaceTask(updated: Task) {
-    setTasks((current) => current.map((task) => (task.id === updated.id ? updated : task)));
+    setTasks((current) =>
+      current.map((task) =>
+        task.id === updated.id
+          ? { ...updated, followerCount: task.followerCount, isFollowing: task.isFollowing }
+          : task,
+      ),
+    );
   }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     try {
       const task = await createTask(projectId, title, dueDate || undefined);
-      setTasks((current) => [...current, task]);
+      setTasks((current) => [...current, { ...task, followerCount: 0, isFollowing: false }]);
       setTotal((current) => current + 1);
       setTitle('');
       setDueDate('');
@@ -81,6 +87,18 @@ export function TasksPage() {
   async function handleAssign(taskId: string, assigneeId: string | null) {
     try {
       replaceTask(await assignTask(taskId, assigneeId));
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
+  async function handleToggleFollow(taskId: string, nextFollowing: boolean) {
+    try {
+      const state = nextFollowing ? await followTask(taskId) : await unfollowTask(taskId);
+      setTasks((current) =>
+        current.map((task) => (task.id === taskId ? { ...task, ...state } : task)),
+      );
+      setError(null);
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -122,6 +140,7 @@ export function TasksPage() {
             onStatusChange={handleStatusChange}
             onAssign={handleAssign}
             onOpenComments={setOpenTaskId}
+            onToggleFollow={handleToggleFollow}
           />
         ))}
       </ul>

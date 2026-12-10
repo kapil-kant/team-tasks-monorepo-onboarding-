@@ -29,6 +29,8 @@ export interface Task {
   projectId: string;
   assigneeId: string | null;
   createdAt: string;
+  followerCount: number;
+  isFollowing: boolean;
 }
 
 export interface Comment {
@@ -72,7 +74,7 @@ export interface Holiday {
   createdAt: string;
 }
 
-export type NotificationType = 'TASK_ASSIGNED' | 'COMMENT_ADDED';
+export type NotificationType = 'TASK_ASSIGNED' | 'COMMENT_ADDED' | 'TASK_STATUS_CHANGED';
 
 export interface Notification {
   id: string;

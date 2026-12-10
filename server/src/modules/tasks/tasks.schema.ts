@@ -20,7 +20,10 @@ export const listTasksQuerySchema = paginationQuerySchema.extend({
   assigneeId: z.string().uuid().optional(),
 });
 
+export const listFollowedTasksQuerySchema = paginationQuerySchema;
+
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 export type UpdateTaskStatusInput = z.infer<typeof updateTaskStatusSchema>;
 export type AssignTaskInput = z.infer<typeof assignTaskSchema>;
 export type ListTasksQuery = z.infer<typeof listTasksQuerySchema>;
+export type ListFollowedTasksQuery = z.infer<typeof listFollowedTasksQuerySchema>;
