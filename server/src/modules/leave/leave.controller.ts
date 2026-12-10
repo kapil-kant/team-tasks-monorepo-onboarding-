@@ -1,7 +1,7 @@
 import { Response } from 'express';
 import { sendOk, sendPage } from '../../common/http/response';
 import { AuthenticatedRequest } from '../../common/types';
-import { createLeaveRequestSchema, leaveDecisionSchema, listLeaveRequestsQuerySchema } from './leave.schema';
+import { createLeaveRequestSchema, leaveBalanceQuerySchema, leaveDecisionSchema, listLeaveRequestsQuerySchema } from './leave.schema';
 import * as leaveService from './leave.service';
 
 export async function list(req: AuthenticatedRequest, res: Response): Promise<void> {
@@ -10,9 +10,8 @@ export async function list(req: AuthenticatedRequest, res: Response): Promise<vo
 }
 
 export async function balance(req: AuthenticatedRequest, res: Response): Promise<void> {
-  const year = Number(req.query.year ?? new Date().getUTCFullYear());
-  const parsedYear = Number.isInteger(year) && year >= 2000 && year <= 2100 ? year : new Date().getUTCFullYear();
-  sendOk(res, await leaveService.getLeaveBalance(req.user!.userId, parsedYear));
+  const query = leaveBalanceQuerySchema.parse(req.query);
+  sendOk(res, await leaveService.getLeaveBalance(req.user!.userId, query.year));
 }
 
 export async function create(req: AuthenticatedRequest, res: Response): Promise<void> {

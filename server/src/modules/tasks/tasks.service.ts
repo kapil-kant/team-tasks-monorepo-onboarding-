@@ -2,6 +2,7 @@ import { NotificationType, Prisma, Task } from '@prisma/client';
 import { AppError } from '../../common/errors/AppError';
 import { paginate, PaginatedResult } from '../../common/pagination';
 import { prisma } from '../../lib/prisma';
+import { findApprovedLeaveCovering } from '../leave/leave.service';
 import { createNotification } from '../notifications/notifications.service';
 import { getProject } from '../projects/projects.service';
 import { AssignTaskInput, CreateTaskInput, ListTasksQuery, UpdateTaskStatusInput } from './tasks.schema';

@@ -20,7 +20,7 @@ export const listLeaveRequestsQuerySchema = paginationQuerySchema.extend({
 });
 
 export const leaveBalanceQuerySchema = z.object({
-  year: z.coerce.number().int().min(2000).max(2100).default(new Date().getUTCFullYear()),
+  year: z.coerce.number().int().min(2000).max(2100).default(() => new Date().getUTCFullYear()),
 });
 
 export type CreateLeaveRequestInput = z.infer<typeof createLeaveRequestSchema>;
