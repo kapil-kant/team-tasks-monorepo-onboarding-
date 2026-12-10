@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { DashboardPage } from './pages/DashboardPage';
+import { FollowedTasksPage } from './pages/FollowedTasksPage';
 import { DepartmentsPage } from './pages/DepartmentsPage';
 import { DesignationsPage } from './pages/DesignationsPage';
 import { HolidaysPage } from './pages/HolidaysPage';
@@ -45,6 +46,7 @@ export function App() {
                 <Route path="/projects/:projectId" element={<TasksPage />} />
                 <Route path="/holidays" element={<HolidaysPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
+                <Route path="/followed-tasks" element={<FollowedTasksPage />} />
                 <Route path="/departments" element={<DepartmentsPage />} />
                 <Route path="/designations" element={<DesignationsPage />} />
                 <Route path="/categories" element={<CategoriesPage />} />
