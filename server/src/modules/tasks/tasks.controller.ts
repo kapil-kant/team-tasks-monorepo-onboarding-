@@ -27,7 +27,15 @@ export async function create(req: AuthenticatedRequest, res: Response): Promise<
 
 export async function updateStatus(req: AuthenticatedRequest, res: Response): Promise<void> {
   const input = updateTaskStatusSchema.parse(req.body);
-  sendOk(res, await tasksService.updateTaskStatus(req.params.taskId, input));
+  sendOk(res, await tasksService.updateTaskStatus(req.params.taskId, input, req.user!.userId));
+}
+
+export async function follow(req: AuthenticatedRequest, res: Response): Promise<void> {
+  sendOk(res, await tasksService.followTask(req.params.taskId, req.user!.userId));
+}
+
+export async function unfollow(req: AuthenticatedRequest, res: Response): Promise<void> {
+  sendOk(res, await tasksService.unfollowTask(req.params.taskId, req.user!.userId));
 }
 
 export async function assign(req: AuthenticatedRequest, res: Response): Promise<void> {

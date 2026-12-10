@@ -29,6 +29,8 @@ export interface Task {
   projectId: string;
   assigneeId: string | null;
   createdAt: string;
+  followerCount: number;
+  isFollowing: boolean;
 }
 
 export interface Comment {
