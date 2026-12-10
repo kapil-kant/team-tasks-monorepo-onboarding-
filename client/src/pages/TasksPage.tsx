@@ -53,14 +53,20 @@ export function TasksPage() {
   }, [projectId, page, statusFilter]);
 
   function replaceTask(updated: Task) {
-    setTasks((current) => current.map((task) => (task.id === updated.id ? updated : task)));
+    setTasks((current) =>
+      current.map((task) =>
+        task.id === updated.id
+          ? { ...updated, followerCount: task.followerCount, isFollowing: task.isFollowing }
+          : task,
+      ),
+    );
   }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     try {
       const task = await createTask(projectId, title, dueDate || undefined);
-      setTasks((current) => [...current, task]);
+      setTasks((current) => [...current, { ...task, followerCount: 0, isFollowing: false }]);
       setTotal((current) => current + 1);
       setTitle('');
       setDueDate('');
