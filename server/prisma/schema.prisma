@@ -15,6 +15,7 @@ enum Role {
 enum NotificationType {
   TASK_ASSIGNED
   COMMENT_ADDED
+  TASK_STATUS_CHANGED
 }
 
 enum TaskStatus {
@@ -37,6 +38,7 @@ model User {
   designationId String?
   designation  Designation? @relation(fields: [designationId], references: [id], onDelete: SetNull)
   notifications Notification[]
+  followedTasks TaskFollower[]
 
   @@index([departmentId])
   @@index([designationId])
@@ -113,10 +115,23 @@ model Task {
   assigneeId String?
   assignee  User?      @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   comments  Comment[]
+  followers TaskFollower[]
   createdAt DateTime   @default(now())
 
   @@index([projectId])
   @@index([assigneeId])
+}
+
+model TaskFollower {
+  id        String   @id @default(uuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([taskId, userId])
+  @@index([userId, createdAt])
 }
 
 model Comment {
