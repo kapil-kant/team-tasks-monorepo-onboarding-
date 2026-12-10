@@ -15,6 +15,21 @@ enum Role {
 enum NotificationType {
   TASK_ASSIGNED
   COMMENT_ADDED
+  LEAVE_APPROVED
+  LEAVE_REJECTED
+}
+
+enum LeaveType {
+  VACATION
+  SICK
+  OTHER
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
 }
 
 enum TaskStatus {
@@ -37,6 +52,7 @@ model User {
   designationId String?
   designation  Designation? @relation(fields: [designationId], references: [id], onDelete: SetNull)
   notifications Notification[]
+  leaveRequests LeaveRequest[] @relation("LeaveRequests")
 
   @@index([departmentId])
   @@index([designationId])
@@ -414,4 +430,21 @@ model Release {
   createdAt DateTime @default(now())
 
   @@index([projectId])
+}
+
+model LeaveRequest {
+  id           String      @id @default(uuid())
+  userId       String
+  user         User        @relation("LeaveRequests", fields: [userId], references: [id], onDelete: Cascade)
+  type         LeaveType
+  startDate    DateTime    @db.Date
+  endDate      DateTime    @db.Date
+  reason       String?
+  status       LeaveStatus @default(PENDING)
+  decisionNote String?
+  decidedAt    DateTime?
+  createdAt    DateTime    @default(now())
+
+  @@index([userId])
+  @@index([status])
 }
