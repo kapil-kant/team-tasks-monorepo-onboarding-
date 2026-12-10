@@ -13,6 +13,7 @@ User help articles, one per feature.
 | [notifications.md](notifications.md) | Unread count, mark read |
 | [departments-and-designations.md](departments-and-designations.md) | Company structure lists |
 | [holidays.md](holidays.md) | Company holidays by year |
+| [leave.md](leave.md) | Request leave, vacation balance, approvals |
 | [categories.md](categories.md) | Groups used to sort products, documents and announcements. |
 | [tags.md](tags.md) | Free-form tags any signed-in user can add. |
 | [teams.md](teams.md) | Teams that people and projects belong to. |

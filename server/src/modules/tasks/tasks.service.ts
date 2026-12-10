@@ -2,6 +2,7 @@ import { NotificationType, Prisma, Task } from '@prisma/client';
 import { AppError } from '../../common/errors/AppError';
 import { paginate, PaginatedResult } from '../../common/pagination';
 import { prisma } from '../../lib/prisma';
+import { findApprovedLeaveCovering } from '../leave/leave.service';
 import { createNotification } from '../notifications/notifications.service';
 import { getProject } from '../projects/projects.service';
 import { AssignTaskInput, CreateTaskInput, ListTasksQuery, UpdateTaskStatusInput } from './tasks.schema';
@@ -40,6 +41,12 @@ export async function assignTask(taskId: string, input: AssignTaskInput): Promis
     const assignee = await prisma.user.findUnique({ where: { id: input.assigneeId } });
     if (!assignee) {
       throw AppError.notFound('User');
+    }
+    if (existing.dueDate && input.assigneeId !== existing.assigneeId) {
+      const leave = await findApprovedLeaveCovering(input.assigneeId, existing.dueDate);
+      if (leave) {
+        throw AppError.conflict(`${assignee.name} is on approved leave on ${existing.dueDate.toISOString().slice(0, 10)}`);
+      }
     }
   }
   const task = await prisma.task.update({ where: { id: taskId }, data: { assigneeId: input.assigneeId } });
