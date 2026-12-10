@@ -7,6 +7,8 @@ import { DashboardPage } from './pages/DashboardPage';
 import { DepartmentsPage } from './pages/DepartmentsPage';
 import { DesignationsPage } from './pages/DesignationsPage';
 import { HolidaysPage } from './pages/HolidaysPage';
+import { LeaveApprovalsPage } from './pages/LeaveApprovalsPage';
+import { MyLeavePage } from './pages/MyLeavePage';
 import { LoginPage } from './pages/LoginPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { CategoriesPage } from './pages/CategoriesPage';

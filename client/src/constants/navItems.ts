@@ -8,6 +8,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', path: '/', adminOnly: false },
   { label: 'Projects', path: '/projects', adminOnly: false },
   { label: 'Holidays', path: '/holidays', adminOnly: false },
+  { label: 'My leave', path: '/leave', adminOnly: false },
+  { label: 'Leave approvals', path: '/leave/approvals', adminOnly: true },
   { label: 'Notifications', path: '/notifications', adminOnly: false },
   { label: 'Departments', path: '/departments', adminOnly: true },
   { label: 'Designations', path: '/designations', adminOnly: true },
