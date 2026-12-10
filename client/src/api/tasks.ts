@@ -26,3 +26,23 @@ export async function assignTask(taskId: string, assigneeId: string | null): Pro
   const response = await apiClient.patch<ApiResponse<Task>>(`/tasks/${taskId}/assignee`, { assigneeId });
   return response.data.data;
 }
+
+export interface FollowState {
+  followerCount: number;
+  isFollowing: boolean;
+}
+
+export async function followTask(taskId: string): Promise<FollowState> {
+  const response = await apiClient.post<ApiResponse<FollowState>>(`/tasks/${taskId}/follow`);
+  return response.data.data;
+}
+
+export async function unfollowTask(taskId: string): Promise<FollowState> {
+  const response = await apiClient.delete<ApiResponse<FollowState>>(`/tasks/${taskId}/follow`);
+  return response.data.data;
+}
+
+export async function fetchFollowedTasks(page = 1): Promise<PagedResponse<Task>> {
+  const response = await apiClient.get<PagedResponse<Task>>('/tasks/followed', { params: { page } });
+  return response.data;
+}

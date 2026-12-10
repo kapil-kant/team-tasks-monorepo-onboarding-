@@ -15,9 +15,18 @@ interface TaskRowProps {
   onStatusChange: (taskId: string, status: TaskStatus) => void;
   onAssign: (taskId: string, assigneeId: string | null) => void;
   onOpenComments: (taskId: string) => void;
+  onToggleFollow: (taskId: string, nextFollowing: boolean) => void;
 }
 
-export function TaskRow({ task, users, canAssign, onStatusChange, onAssign, onOpenComments }: TaskRowProps) {
+export function TaskRow({
+  task,
+  users,
+  canAssign,
+  onStatusChange,
+  onAssign,
+  onOpenComments,
+  onToggleFollow,
+}: TaskRowProps) {
   const assignee = users.find((user) => user.id === task.assigneeId);
   return (
     <li>
@@ -42,6 +51,10 @@ export function TaskRow({ task, users, canAssign, onStatusChange, onAssign, onOp
       ) : (
         <span> {assignee ? assignee.name : 'Unassigned'}</span>
       )}
+      <span> {task.followerCount} follower(s)</span>
+      <button type="button" onClick={() => onToggleFollow(task.id, !task.isFollowing)}>
+        {task.isFollowing ? 'Unfollow' : 'Follow'}
+      </button>
       <button type="button" onClick={() => onOpenComments(task.id)}>
         Comments
       </button>
