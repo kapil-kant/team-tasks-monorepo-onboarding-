@@ -72,7 +72,7 @@ export interface Holiday {
   createdAt: string;
 }
 
-export type NotificationType = 'TASK_ASSIGNED' | 'COMMENT_ADDED';
+export type NotificationType = 'TASK_ASSIGNED' | 'COMMENT_ADDED' | 'LEAVE_APPROVED' | 'LEAVE_REJECTED';
 
 export interface Notification {
   id: string;
@@ -87,6 +87,41 @@ export interface DashboardSummary {
   overdueTasks: number;
   myOpenTasks: number;
   projects: number;
+  pendingLeaveRequests: number;
+  onLeaveToday: OnLeaveToday[];
+}
+
+export type LeaveType = 'VACATION' | 'SICK' | 'OTHER';
+export type LeaveStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+
+export interface LeaveRequest {
+  id: string;
+  userId: string;
+  type: LeaveType;
+  startDate: string;
+  endDate: string;
+  reason: string | null;
+  status: LeaveStatus;
+  decisionNote: string | null;
+  decidedAt: string | null;
+  createdAt: string;
+}
+
+export interface LeaveRequestWithUser extends LeaveRequest {
+  user: { id: string; name: string };
+}
+
+export interface LeaveBalance {
+  year: number;
+  allowance: number;
+  used: number;
+  remaining: number;
+}
+
+export interface OnLeaveToday {
+  userId: string;
+  name: string;
+  type: LeaveType;
 }
 
 // ---- generated modules ----

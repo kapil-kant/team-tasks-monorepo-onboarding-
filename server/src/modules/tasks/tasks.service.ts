@@ -42,6 +42,12 @@ export async function assignTask(taskId: string, input: AssignTaskInput): Promis
     if (!assignee) {
       throw AppError.notFound('User');
     }
+    if (existing.dueDate && input.assigneeId !== existing.assigneeId) {
+      const leave = await findApprovedLeaveCovering(input.assigneeId, existing.dueDate);
+      if (leave) {
+        throw AppError.conflict(`${assignee.name} is on approved leave on ${existing.dueDate.toISOString().slice(0, 10)}`);
+      }
+    }
   }
   const task = await prisma.task.update({ where: { id: taskId }, data: { assigneeId: input.assigneeId } });
   if (input.assigneeId && input.assigneeId !== existing.assigneeId) {
