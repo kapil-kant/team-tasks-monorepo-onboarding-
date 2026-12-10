@@ -10,6 +10,6 @@ leaveRouter.use(authenticate);
 leaveRouter.get('/requests', asyncHandler(leaveController.list));
 leaveRouter.get('/balance', asyncHandler(leaveController.balance));
 leaveRouter.post('/requests', asyncHandler(leaveController.create));
-leaveRouter.post('/requests/:leaveId/cancel', asyncHandler(leaveController.cancel));
 leaveRouter.get('/requests/pending', requireRole(Role.ADMIN), asyncHandler(leaveController.listPending));
+leaveRouter.post('/requests/:leaveId/cancel', asyncHandler(leaveController.cancel));
 leaveRouter.patch('/requests/:leaveId/decision', requireRole(Role.ADMIN), asyncHandler(leaveController.decide));
