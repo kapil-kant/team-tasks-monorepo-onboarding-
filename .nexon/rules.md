@@ -6,3 +6,4 @@ module-layering: Each feature is a module folder with router → controller → 
 validation: Define zod schemas in *.schema.ts and export z.infer input types; controllers call schema.parse on req.body/req.query.
 routing-auth: Routers apply authenticate via router.use; role-restricted routes add requireRole(Role.X) middleware.
 module-naming: Module files are named <module>.router.ts, .controller.ts, .service.ts, .schema.ts under src/modules/<module>/.
+task-follow-notifications: Follower rows live in TaskFollower; notify followers via createNotification, deduping with a Set and never notifying the actor/author.
