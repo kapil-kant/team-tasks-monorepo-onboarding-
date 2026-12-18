@@ -1174,6 +1174,7 @@ Every row is one folder in `server/prisma/migrations/`. Never edit an old one; a
 | `DATABASE_URL` | server, Prisma | PostgreSQL connection string |
 | `PORT` | server | default 3001 |
 | `JWT_SECRET` | server | long random string; the server refuses to sign tokens without it |
+| `JWT_TOKEN_LIFETIME` | server | sign-in token lifetime in whole seconds, default 3600, allowed 60–604800 |
 | `RATE_LIMIT_PER_MINUTE` | server | login/register limit per IP, default 30 |
 
 ## 17. Error codes

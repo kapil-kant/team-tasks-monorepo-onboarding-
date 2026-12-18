@@ -1,8 +1,7 @@
 import { Role } from '@prisma/client';
 import jwt from 'jsonwebtoken';
 import { AuthUser } from '../common/types';
-
-const TOKEN_LIFETIME = '8h';
+import { env } from '../config/env';
 
 function secret(): string {
   const value = process.env.JWT_SECRET;
@@ -13,7 +12,7 @@ function secret(): string {
 }
 
 export function signToken(user: AuthUser): string {
-  return jwt.sign({ userId: user.userId, email: user.email, role: user.role }, secret(), { expiresIn: TOKEN_LIFETIME });
+  return jwt.sign({ userId: user.userId, email: user.email, role: user.role }, secret(), { expiresIn: env.tokenLifetimeSeconds });
 }
 
 export function verifyToken(token: string): AuthUser {
