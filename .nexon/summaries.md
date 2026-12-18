@@ -9,3 +9,5 @@ server/src/modules/tasks/tasks.controller.ts: Task controllers that parse reques
 server/src/modules/tasks/tasks.service.ts: Task service doing Prisma queries, existence checks with AppError.notFound, and paginated listing.
 server/src/modules/tasks/tasks.schema.ts: Zod schemas and inferred input types for task create/status/assign/list, extending paginationQuerySchema.
 server/src/app.ts: Express app wiring cors, json, per-module routers under /api, and the final errorHandler.
+server/src/config/env.ts: Exports env (port, rateLimitPerMinute, tokenLifetimeSeconds) plus token-lifetime bounds/default and a validating parser for JWT_TOKEN_LIFETIME.
+server/src/lib/jwt.ts: Signs and verifies auth JWTs using JWT_SECRET, with expiry from env.tokenLifetimeSeconds.
