@@ -1,8 +1,10 @@
 import cors from 'cors';
 import express from 'express';
 import { correlationId } from './common/middleware/correlationId';
+import { corsOriginGuard } from './common/middleware/corsOrigin';
 import { errorHandler } from './common/middleware/errorHandler';
 import { rateLimit } from './common/middleware/rateLimit';
+import { env } from './config/env';
 import { authRouter } from './modules/auth/auth.router';
 import { commentsRouter } from './modules/comments/comments.router';
 import { dashboardRouter } from './modules/dashboard/dashboard.router';
@@ -36,7 +38,8 @@ import { releasesRouter } from './modules/releases/releases.router';
 
 export const app = express();
 
-app.use(cors());
+app.use(corsOriginGuard);
+app.use(cors({ origin: env.corsOrigins }));
 app.use(express.json());
 app.use(correlationId);
 

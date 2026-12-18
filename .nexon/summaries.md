@@ -8,4 +8,6 @@ server/src/modules/tasks/tasks.router.ts: Express router for task routes, applyi
 server/src/modules/tasks/tasks.controller.ts: Task controllers that parse request via zod schemas and delegate to tasks.service, using sendOk/sendPage.
 server/src/modules/tasks/tasks.service.ts: Task service doing Prisma queries, existence checks with AppError.notFound, and paginated listing.
 server/src/modules/tasks/tasks.schema.ts: Zod schemas and inferred input types for task create/status/assign/list, extending paginationQuerySchema.
-server/src/app.ts: Express app wiring cors, json, per-module routers under /api, and the final errorHandler.
+server/src/config/env.ts: Exports env config: port, rateLimitPerMinute, and corsOrigins parsed from CORS_ORIGINS (fallback http://localhost:5173).
+server/src/common/middleware/corsOrigin.ts: CORS origin guard middleware: allows requests with no Origin or an allow-listed one, else forwards AppError.forbidden.
+server/src/app.ts: Express app wiring corsOriginGuard, allow-listed cors, json, per-module routers under /api, and the final errorHandler.
