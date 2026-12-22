@@ -1175,6 +1175,9 @@ Every row is one folder in `server/prisma/migrations/`. Never edit an old one; a
 | `PORT` | server | default 3001 |
 | `JWT_SECRET` | server | long random string; the server refuses to sign tokens without it |
 | `RATE_LIMIT_PER_MINUTE` | server | login/register limit per IP, default 30 |
+| `ADMIN_EMAIL` | `prisma/seed.ts` | email of the single admin the seed provisions; unset = seed does nothing |
+| `ADMIN_NAME` | `prisma/seed.ts` | display name for a newly seeded admin, default `Admin` |
+| `ADMIN_PASSWORD` | `prisma/seed.ts` | password for a newly seeded admin; unset = seed does nothing |
 
 ## 17. Error codes
 
