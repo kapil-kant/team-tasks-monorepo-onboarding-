@@ -25,14 +25,13 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
   if (existing) {
     throw AppError.conflict('An account with this email already exists');
   }
-  // The very first account becomes the admin; everyone after is a member.
-  const isFirstUser = (await prisma.user.count()) === 0;
+  // Public sign-ups are always members; an admin is provisioned out of band (see prisma/seed.ts).
   const user = await prisma.user.create({
     data: {
       email: input.email,
       name: input.name,
       passwordHash: await hashPassword(input.password),
-      role: isFirstUser ? Role.ADMIN : Role.MEMBER,
+      role: Role.MEMBER,
     },
   });
   return toAuthResult(user);
