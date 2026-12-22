@@ -9,3 +9,4 @@ server/src/modules/tasks/tasks.controller.ts: Task controllers that parse reques
 server/src/modules/tasks/tasks.service.ts: Task service doing Prisma queries, existence checks with AppError.notFound, and paginated listing.
 server/src/modules/tasks/tasks.schema.ts: Zod schemas and inferred input types for task create/status/assign/list, extending paginationQuerySchema.
 server/src/app.ts: Express app wiring cors, json, per-module routers under /api, and the final errorHandler.
+server/src/common/middleware/rateLimit.ts: Express middleware rate-limiting per req.ip in a 60s window; bounds the hit map via periodic prune and a size cap.
