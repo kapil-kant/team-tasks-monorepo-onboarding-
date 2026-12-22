@@ -9,3 +9,6 @@ server/src/modules/tasks/tasks.controller.ts: Task controllers that parse reques
 server/src/modules/tasks/tasks.service.ts: Task service doing Prisma queries, existence checks with AppError.notFound, and paginated listing.
 server/src/modules/tasks/tasks.schema.ts: Zod schemas and inferred input types for task create/status/assign/list, extending paginationQuerySchema.
 server/src/app.ts: Express app wiring cors, json, per-module routers under /api, and the final errorHandler.
+server/prisma/seed.ts: Prisma seed CLI that idempotently upserts the single ADMIN user from ADMIN_EMAIL/ADMIN_PASSWORD env vars, or exits quietly when unset.
+server/package.json: Server package manifest: scripts (dev/build/start/db:migrate/db:seed), prisma seed config, and Express/Prisma/zod dependencies.
+.env.example: Example environment file: DATABASE_URL, PORT, JWT_SECRET, RATE_LIMIT_PER_MINUTE and the ADMIN_* variables used only by the seed.
