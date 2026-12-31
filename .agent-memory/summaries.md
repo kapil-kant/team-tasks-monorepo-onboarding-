@@ -9,3 +9,5 @@ server/src/modules/tasks/tasks.controller.ts: Thin tasks HTTP handlers: parse Zo
 server/src/modules/tasks/tasks.service.ts: Task business logic using prisma directly: list/get/create/updateStatus/assign with AppError and paginate.
 server/src/modules/tasks/tasks.router.ts: Tasks Express router: authenticate all routes, asyncHandler-wrapped handlers, requireRole(ADMIN) for assign.
 server/src/modules/tasks/tasks.schema.ts: Zod schemas and inferred input types for task create/status/assign/list query.
+server/src/lib/password.ts: bcrypt hash/compare helpers with SALT_ROUNDS 10, exporting MAX_PASSWORD_BYTES=72 and rejecting/refusing passwords over that byte limit.
+server/src/modules/auth/auth.schema.ts: Zod register/login schemas and input types; register password requires 8+ chars and at most MAX_PASSWORD_BYTES bytes.
