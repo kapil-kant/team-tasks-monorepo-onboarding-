@@ -9,3 +9,5 @@ server/src/modules/tasks/tasks.controller.ts: Task controllers that parse reques
 server/src/modules/tasks/tasks.service.ts: Task service doing Prisma queries, existence checks with AppError.notFound, and paginated listing.
 server/src/modules/tasks/tasks.schema.ts: Zod schemas and inferred input types for task create/status/assign/list, extending paginationQuerySchema.
 server/src/app.ts: Express app wiring cors, json, per-module routers under /api, and the final errorHandler.
+server/src/lib/password.ts: bcryptjs password helpers: hashPassword/checkPassword at SALT_ROUNDS=10 plus exported DUMMY_PASSWORD_HASH for timing-safe login.
+server/src/modules/auth/auth.service.ts: Auth service: register, timing-safe login (one bcrypt compare via dummy hash on unknown email), getCurrentUser.

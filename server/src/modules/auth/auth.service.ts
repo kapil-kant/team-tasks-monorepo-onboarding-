@@ -1,7 +1,7 @@
 import { Role, User } from '@prisma/client';
 import { AppError } from '../../common/errors/AppError';
 import { signToken } from '../../lib/jwt';
-import { checkPassword, hashPassword } from '../../lib/password';
+import { checkPassword, DUMMY_PASSWORD_HASH, hashPassword } from '../../lib/password';
 import { prisma } from '../../lib/prisma';
 import { LoginInput, RegisterInput } from './auth.schema';
 
@@ -40,7 +40,9 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
 
 export async function login(input: LoginInput): Promise<AuthResult> {
   const user = await prisma.user.findUnique({ where: { email: input.email } });
-  if (!user || !(await checkPassword(input.password, user.passwordHash))) {
+  // Always run one comparison so unknown emails cost the same as a wrong password.
+  const passwordMatches = await checkPassword(input.password, user ? user.passwordHash : DUMMY_PASSWORD_HASH);
+  if (!user || !passwordMatches) {
     throw AppError.unauthorized('Wrong email or password');
   }
   return toAuthResult(user);
